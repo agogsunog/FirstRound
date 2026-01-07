@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: screenflow-db
+    environment:
+      POSTGRES_USER: screenflow
+      POSTGRES_PASSWORD: screenflow_secret
+      POSTGRES_DB: screenflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U screenflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Ollama LLM Service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: screenflow-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+
+  # Next.js Web Application
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: screenflow-web
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+      - API_INTERNAL_URL=http://api:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+
+  # Node.js API Server
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: screenflow-api
+    environment:
+      - DATABASE_URL=postgresql://screenflow:screenflow_secret@postgres:5432/screenflow
+      - OLLAMA_URL=http://ollama:11434
+      - RUNNER_IMAGE=screenflow-runner
+      - NODE_ENV=development
+      - ADMIN_PASSWORD=admin123
+      - JWT_SECRET=screenflow-jwt-secret-change-in-production
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    volumes:
+      - ./api:/app
+      - /app/node_modules
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # Background Worker for Evaluation
+  worker:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.worker
+    container_name: screenflow-worker
+    environment:
+      - DATABASE_URL=postgresql://screenflow:screenflow_secret@postgres:5432/screenflow
+      - OLLAMA_URL=http://ollama:11434
+      - RUNNER_IMAGE=screenflow-runner
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  postgres_data:
+  ollama_data:
+
