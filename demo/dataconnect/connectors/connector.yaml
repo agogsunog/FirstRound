@@ -1,0 +1,25 @@
+connectorId: postgresql
+source:
+  postgresql:
+    # For local development (pgLite or local PostgreSQL)
+    # Uncomment for local:
+    # host: localhost
+    # port: 5432
+    # database: screenflow
+    # user: screenflow
+    # password: screenflow_secret
+    
+    # For Cloud SQL (Firebase production) - REQUIRED for deployment
+    # Format: [PROJECT-ID]:[REGION]:[INSTANCE-NAME]
+    # Example: firstround-36ea6:us-central1:screenflow-db
+    connectionName: ${DATACONNECT_CONNECTION_NAME}
+    database: screenflow
+    user: ${DATACONNECT_DB_USER:-postgres}
+    password: ${DATACONNECT_DB_PASSWORD}
+generate:
+  javascriptSdk:
+    - outputDir: ../../src/dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ../..
+      react: true
+      angular: false

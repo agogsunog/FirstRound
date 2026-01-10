@@ -1,0 +1,3311 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2026-01-09T18:20:36.613Z",
+    "source": "screenflow_enhanced_training_dataset_v5.json",
+    "total_examples": 152,
+    "training_prompts": 285
+  },
+  "training_prompts": [
+    {
+      "question": "Your React e-commerce app's product listing page takes 8 seconds to become interactive. The page shows 50 products with images, prices, and 'Add to Cart' buttons. Users are complaining they click 'Add to Cart' but nothing happens for several seconds. Describe your debugging approach and potential fixes, prioritizing by impact.",
+      "response": "First, I'd use React DevTools Profiler to identify which components are causing the delay. I'd check the Network tab to see if there are blocking API calls. The 8-second TTI suggests either a large bundle size or hydration issues. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Image optimization with lazy loading and srcset, 3) Virtualization with react-window for the product list, 4) Debouncing the 'Add to Cart' handler. I'd also check if there are unnecessary re-renders using React.memo and useCallback.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies TTI (Time to Interactive) vs render time distinction",
+            "Mentions React DevTools Profiler or Performance tab",
+            "Understands hydration issues in SSR context",
+            "Identifies likely causes: large bundle, blocking JS, unoptimized images"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers debugging methodology (measure first)",
+            "Mentions code splitting / lazy loading",
+            "Discusses image optimization (lazy load, srcset)",
+            "Considers virtualization for 50+ items"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes by impact and effort",
+            "Explains why each fix helps",
+            "Structured response with clear steps"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides specific code patterns or tool names",
+            "References real-world similar issues solved"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React e-commerce app's product listing page takes 8 seconds to become interactive. The page shows 50 products with images, prices, and 'Add to Cart' buttons. Users are complaining they click 'Add to Cart' but nothing happens for several seconds. Describe your debugging approach and potential fixes, prioritizing by impact.",
+      "response": "I would check the bundle size and use code splitting. Also optimize images and maybe use virtualization. The Add to Cart issue might be due to slow API calls.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies TTI (Time to Interactive) vs render time distinction",
+            "Mentions React DevTools Profiler or Performance tab",
+            "Understands hydration issues in SSR context",
+            "Identifies likely causes: large bundle, blocking JS, unoptimized images"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers debugging methodology (measure first)",
+            "Mentions code splitting / lazy loading",
+            "Discusses image optimization (lazy load, srcset)",
+            "Considers virtualization for 50+ items"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes by impact and effort",
+            "Explains why each fix helps",
+            "Structured response with clear steps"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides specific code patterns or tool names",
+            "References real-world similar issues solved"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Spring Boot order service processes 200 orders/second. Each order triggers: inventory check, payment processing, notification sending, and analytics logging. The current synchronous flow takes 3 seconds per order. Users complain about slow checkout. How would you redesign this using Kafka? Which operations should remain synchronous and why?",
+      "response": "Critical path operations (inventory check and payment) must remain synchronous to ensure consistency and immediate feedback. I'd keep these in the main flow. Notifications and analytics can be async via Kafka. I'd create topics: 'order.created', 'order.paid', 'order.completed'. The order service publishes to 'order.created' after inventory/payment succeed. Notification and analytics services consume from these topics. For failure handling, I'd use a dead letter queue and implement idempotent consumers. Payment must be synchronous because we need to know immediately if it fails.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Correctly identifies critical path (inventory, payment)",
+            "Understands async is suitable for notifications, analytics",
+            "Knows Kafka producer/consumer patterns",
+            "Considers data consistency requirements"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Describes topic design",
+            "Mentions consumer groups",
+            "Addresses failure handling",
+            "Considers ordering guarantees"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear justification for sync vs async decisions",
+            "Explains the redesigned flow"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides topic naming examples",
+            "References partition strategies"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Spring Boot order service processes 200 orders/second. Each order triggers: inventory check, payment processing, notification sending, and analytics logging. The current synchronous flow takes 3 seconds per order. Users complain about slow checkout. How would you redesign this using Kafka? Which operations should remain synchronous and why?",
+      "response": "I would make everything async with Kafka. Create topics for each operation and have consumers process them.",
+      "expected_score": 48,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Correctly identifies critical path (inventory, payment)",
+            "Understands async is suitable for notifications, analytics",
+            "Knows Kafka producer/consumer patterns",
+            "Considers data consistency requirements"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Describes topic design",
+            "Mentions consumer groups",
+            "Addresses failure handling",
+            "Considers ordering guarantees"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear justification for sync vs async decisions",
+            "Explains the redesigned flow"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides topic naming examples",
+            "References partition strategies"
+          ]
+        }
+      }
+    },
+    {
+      "question": "You join a team with a 3-year-old React codebase. The app works but: class components everywhere, no TypeScript, Redux for everything including form state, 200+ npm packages, and 12-minute build times. You have 6 months and one other developer. What do you modernize FIRST and what do you deliberately LEAVE ALONE? Justify your prioritization.",
+      "response": "I'd prioritize based on daily pain points and risk, not theoretical best practices.\n\nFIRST PRIORITY - Build time (Week 1-4):\n12-minute builds kill productivity. I'd analyze the bundle, likely find duplicate dependencies, add build caching, maybe split into smaller chunks. This gives immediate ROI for both developers every single day.\n\nSECOND - TypeScript for new code only (Ongoing):\nI wouldn't convert existing files. I'd configure TS to allow JS files, write all NEW code in TypeScript. Over 6 months, maybe 30% of touched files get typed. Zero risk to working code.\n\nDELIBERATELY LEAVE ALONE:\n- Class components that work fine. Functional components aren't 'better' if the class works. Converting is pure risk, zero user benefit.\n- Redux for global state. Yes it's overused, but ripping it out mid-project is how you introduce bugs. I'd stop ADDING Redux for new local state, but existing Redux stays.\n- The 200 packages. Unless there's a security vulnerability, auditing packages is a rabbit hole. I'd just stop adding new ones carelessly.\n\nWhy this order? Build time affects us 50+ times daily. TypeScript prevents future bugs. The other stuff is engineering vanity - users don't care if we use hooks or classes.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "You join a team with a 3-year-old React codebase. The app works but: class components everywhere, no TypeScript, Redux for everything including form state, 200+ npm packages, and 12-minute build times. You have 6 months and one other developer. What do you modernize FIRST and what do you deliberately LEAVE ALONE? Justify your prioritization.",
+      "response": "I would start by converting all class components to functional components with hooks because hooks are the modern way to write React. Then I would add TypeScript to the entire codebase for type safety. After that, I would replace Redux with React Query for server state and Context for local state. Finally, I would audit all npm packages and remove unused ones to reduce build time.",
+      "expected_score": 45,
+      "quality": "good",
+      "rubric": null
+    },
+    {
+      "question": "A user reports: 'The checkout button doesn't work.' That's all the info you have. Customer support can't reproduce it. What are your first 5 questions, and what's your debugging approach if you still can't reproduce after getting answers?",
+      "response": "First 5 questions I'd ask:\n\n1. 'What happens when you click?' - Does nothing? Error message? Spinner forever? Redirects wrong? This tells me if it's a JS error, API failure, or UX confusion.\n\n2. 'What browser and device?' - Safari has different issues than Chrome. Mobile vs desktop matters. I'd also ask browser version.\n\n3. 'Are you logged in? Guest checkout?' - Auth state often causes checkout issues. Session expiry is common.\n\n4. 'What's in your cart?' - Specific products might have issues. A $0 item, out-of-stock item, or item requiring age verification could break flows differently.\n\n5. 'Has it EVER worked for you?' - First-time user vs returning customer changes the hypothesis. Cookie/localStorage issues affect returning users differently.\n\nIf I still can't reproduce:\n\n1. Check error monitoring (Sentry/LogRocket) filtered by that user's ID or session\n2. Look at server logs for their checkout attempts - any 4xx/5xx?\n3. Ask them to try incognito mode - rules out extensions/cache\n4. If possible, ask for a screen recording or screenshot\n5. Check if their account has anything unusual - payment method issues, address validation failures, fraud flags\n\nLast resort: Add temporary verbose logging to checkout flow, ask them to try again, then check logs immediately.",
+      "expected_score": 88,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Your company wants to build a design system. Option A: Use an existing library (Material UI, Chakra) and customize it. Option B: Build from scratch for full control. You have 2 developers for 3 months. The system will be used by 6 product teams. Make a recommendation and defend it against the opposite choice.",
+      "response": "My recommendation: Option A - Customize existing library (I'd choose Chakra over MUI).\n\nWhy Chakra specifically:\n- More composable than MUI, easier to customize without fighting the framework\n- Smaller bundle than MUI\n- Style props make theming straightforward\n\nWhy customize vs build:\n\n1. TIME MATH: 2 devs × 3 months = 6 person-months. A production design system has: buttons, inputs, selects, modals, tooltips, tables, forms, date pickers, accessibility, responsive design, documentation, testing. From scratch, we'd deliver maybe 30% of what Chakra already has, with more bugs.\n\n2. ACCESSIBILITY: Chakra has years of a11y work baked in. Building accessible components correctly takes 3x longer than 'making it look right'. We'd ship inaccessible components and fix them for years.\n\n3. 6 TEAMS WAITING: If we build from scratch, teams either wait 6+ months or build their own inconsistent components. Chakra lets us deliver a themed system in month 1, then customize.\n\nDEFENDING AGAINST 'BUILD FROM SCRATCH' ARGUMENTS:\n\n'We need full control' → We get 90% control with Chakra's style system. The 10% we can't control (like internal DOM structure) rarely matters. If it does for ONE component, we build that one from scratch.\n\n'Third-party dependency risk' → Chakra is MIT licensed. If abandoned, we fork it. The risk of dependency < risk of maintaining everything ourselves.\n\n'It won't match our brand' → Chakra is intentionally unstyled compared to MUI. We apply our own design tokens. I've seen Chakra apps that look nothing like each other.\n\nThe one case I'd build from scratch: If the company had a VERY unusual design language (like a game company with custom UI paradigms). A standard SaaS product doesn't qualify.",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Tell me about a time you shipped a frontend bug to production that affected users. What was the bug, why did it slip through, and what did you change to prevent similar issues?",
+      "response": "Last year I shipped a bug where the 'Apply Coupon' button worked on desktop but was unclickable on mobile. It affected checkout for ~4 hours before we caught it.\n\nTHE BUG:\nI added a promotional banner above the checkout form. On mobile, the banner's z-index and positioning caused it to invisibly overlay the coupon button. The button looked fine but clicks were captured by the transparent banner overlay.\n\nWHY IT SLIPPED THROUGH:\n1. I tested on desktop and mobile SEPARATELY, but not the specific flow of scrolling to coupon section on mobile\n2. Our mobile testing was 'does it look right?' not 'does it work right?'\n3. CI had no interaction tests for mobile viewport\n4. Code review focused on the banner code, not its impact on existing elements\n\nWHAT I CHANGED:\n\n1. PERSONAL: I now test EVERY clickable element after adding any positioned/z-indexed element. It's paranoid but it's 30 seconds.\n\n2. TEAM PROCESS: Added Cypress tests for critical paths (checkout, signup, payment) that run at mobile viewport. Not comprehensive, but catches this class of bug.\n\n3. CODE REVIEW CHECKLIST: When reviewing CSS with position/z-index, reviewer must check for overlay issues. We added this to our PR template.\n\n4. MONITORING: Added click tracking to critical buttons. If coupon button clicks drop to zero, we get alerted. Wouldn't have prevented the bug but would have caught it in minutes not hours.\n\nThe embarrassing part: I'd made similar mistakes before but never formalized the learnings. This time I wrote it up in our team wiki.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "You're building an order service. The PM says: 'When an order is placed, we need to: update inventory, charge payment, send confirmation email, notify warehouse, and update analytics.' They want all of this before showing 'Order Confirmed' to the user. The current response time is 800ms and PM wants it under 500ms. How do you approach this?",
+      "response": "First, I'd push back on the requirement that ALL operations complete before confirmation. Let's categorize:\n\nMUST BE SYNC (user must wait):\n- Inventory check/reservation → User needs to know if item is available\n- Payment charge → User needs to know if payment worked\n\nSHOULD BE ASYNC (user doesn't need to wait):\n- Confirmation email → Can arrive 30 seconds later, user doesn't care\n- Warehouse notification → Internal, user never sees this\n- Analytics → Definitely not user-facing\n\nMy approach:\n\n1. SYNC PATH (target: 400ms):\n   - Inventory check: ~50ms (Redis lookup)\n   - Payment charge: ~200-300ms (external API, unavoidable)\n   - Save order to DB: ~50ms\n   - Return success to user\n\n2. ASYNC PATH (Kafka/SQS):\n   - Emit 'OrderCreated' event\n   - Consumers handle: email, warehouse, analytics\n   - If email fails, retry. User already has order ID.\n\n3. CONVERSATION WITH PM:\n   'Hey, we can hit 400ms if email sends after we show confirmation. User gets email within 60 seconds. If we wait for email, we're at 800ms+ and any email service hiccup blocks checkout. Which do you prefer?'\n\nMost PMs choose fast checkout when you frame the trade-off clearly.\n\n4. IF PM INSISTS ON SYNC EMAIL:\n   - Parallel execution: start email send while payment processes\n   - But I'd document the risk: email service outage = checkout outage\n\nThe analytics requirement being sync is a red flag - I'd dig into why they think they need that.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "It's 2 AM. Alert fires: 'Database connection pool exhausted.' Your Java/Spring app can't serve requests. Database CPU is 5%. What are your first 3 actions, and what's most likely causing this?",
+      "response": "FIRST 3 ACTIONS (in order):\n\n1. CHECK IF IT'S SELF-HEALING (30 seconds):\n   Look at metrics - is pool recovering or stuck at max? If connections are cycling (acquired then released), we might be in a traffic spike that will pass. If stuck at max for minutes, something is holding connections.\n\n2. IDENTIFY THE HOLDER (2 minutes):\n   ```sql\n   SELECT pid, now() - pg_stat_activity.query_start AS duration, query, state\n   FROM pg_stat_activity\n   WHERE (now() - pg_stat_activity.query_start) > interval '30 seconds';\n   ```\n   This shows what's holding connections. Long-running queries? Idle connections? \n\n3. IMMEDIATE MITIGATION:\n   - If long queries: identify and kill them (pg_terminate_backend)\n   - If app is holding: restart app pods (buys time while investigating)\n   - If traffic spike: scale up app instances (more pools)\n\nMOST LIKELY CAUSES (DB CPU at 5% is the key clue):\n\nThe database is NOT working hard. So connections are being held, not used. This suggests:\n\n1. TRANSACTION NOT CLOSED: Code opened transaction, did external call (API, message queue), that call is slow/stuck, connection held waiting.\n\n2. CONNECTION LEAK: Connection acquired but not returned to pool. Usually missing try-finally or broken exception handling.\n\n3. LOCK WAIT: Queries waiting on row locks. They hold connections while waiting. One stuck transaction can cascade.\n\n4. N+1 PROBLEM (less likely at 2AM): Usually causes high DB CPU, but if each query is fast and there's just too many, pool exhausts before CPU rises.\n\nMy money is on #1 - an external service is slow and code is holding DB connection while waiting for it. I've seen this pattern multiple times.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "You need to design a rate limiter for an API that handles 100,000 requests/second across 50 servers. Options: A) Each server has local rate limiting, B) Centralized Redis-based rate limiting, C) Hybrid approach. What do you choose for: 1) User-level limits (100 req/min per user), 2) Global API limits (1M req/min total). Explain trade-offs.",
+      "response": "These two requirements need different solutions because of their accuracy requirements.\n\nUSER-LEVEL LIMITS (100 req/min per user):\n\nRecommendation: OPTION B - Centralized Redis\n\nWhy:\n- User requests hit random servers (load balanced). Local limiting would allow 100 × 50 = 5000 req/min per user if they hit different servers.\n- User limits need accuracy. If limit is 100, user should get close to 100, not 'somewhere between 100 and 5000'.\n- Redis latency (~1ms) is acceptable for user-facing rate limiting.\n\nImplementation:\n- Key: `ratelimit:user:{userId}:minute:{minuteTimestamp}`\n- Use INCR + EXPIRE with sliding window or token bucket in Lua script\n- At 100K req/sec, that's ~100K Redis ops/sec. Single Redis can handle this, but I'd use Redis Cluster for redundancy.\n\nGLOBAL API LIMITS (1M req/min total):\n\nRecommendation: OPTION A - Local limiting with coordination\n\nWhy:\n- 1M/min ÷ 50 servers = 20K/min per server = 333/sec per server\n- Global limit can tolerate ~10-20% inaccuracy. 1M vs 1.1M isn't user-visible.\n- Adding Redis hop for EVERY request at 100K/sec adds latency and creates Redis as SPOF.\n\nImplementation:\n- Each server tracks local count\n- Periodic sync (every 5 seconds) to get global view\n- If approaching limit, servers coordinate to reduce local limits\n- Accept that we might overshoot by ~5% during traffic spikes\n\nWHY NOT HYBRID FOR BOTH?\n\nI'd actually use hybrid only if user-level saw hot users (users making 10K+ req/sec). Then:\n- First-pass local check (cheap)\n- Redis check only if local passes (reduces Redis load)\n\nFor normal user behavior (< 10 req/sec per user), Redis-only is simpler and accurate enough.\n\nTRADE-OFF SUMMARY:\n| Requirement | Priority | Solution | Why |\n|-------------|----------|----------|-----|\n| User limits | Accuracy > Latency | Redis | Users notice unfair limits |\n| Global limits | Latency > Accuracy | Local | Small overshoot acceptable |",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Describe a production incident you caused or were responsible for. What was the blast radius, how did you respond, and what systemic changes resulted?",
+      "response": "I caused a 47-minute outage of our payment processing system affecting ~$200K in potential orders.\n\nWHAT HAPPENED:\nI was optimizing a database query that was slow. The query had a WHERE clause on a non-indexed column. I added an index. What I didn't realize: adding an index on a 500GB table locks the table in our MySQL version. Payments couldn't write to the orders table.\n\nBLAST RADIUS:\n- Payment service: 100% failure rate\n- Order creation: blocked\n- Downstream: inventory reservations expiring, customer support flooded\n- Revenue impact: ~4,000 failed checkout attempts\n\nMY RESPONSE:\n\nMinute 0-5: Alert fired. I realized it was my change. Immediate thought: 'Can I kill the index creation?' Checked - it was 60% done. Killing it would still require table rebuild. Bad options either way.\n\nMinute 5-10: Communicated to incident channel: 'This is my change. Index creation is locking payments table. ETA 20-30 min for completion. I don't recommend killing it - recovery time similar.'\n\nMinute 10-45: Monitored progress. Kept stakeholders updated every 10 minutes. Prepared rollback plan if index creation failed.\n\nMinute 47: Index completed. Payments recovered immediately.\n\nPOST-INCIDENT:\n\n1. Immediate: I wrote the incident report. No blame deflection - I explicitly stated I should have known better.\n\n2. Process changes:\n   - All DDL changes now require DBA review\n   - Added runbook: 'How to safely add indexes to large tables' (pt-online-schema-change)\n   - Schema changes can only deploy during low-traffic windows\n\n3. Technical changes:\n   - Upgraded to MySQL 8 which has instant DDL for many operations\n   - Added read replica that payments can fail over to during maintenance\n\n4. Team learning:\n   - Shared at team meeting without being asked\n   - Junior devs learned from my mistake instead of making it themselves\n\nThe hardest part was the first 5 minutes - deciding between 'hide and hope' vs 'own it publicly.' Owning it was obviously right but emotionally difficult.",
+      "expected_score": 95,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Your team has 4 weeks until a major product launch. You discover: 1) A race condition that causes duplicate orders ~0.1% of the time, 2) API response times are 2x slower than target, 3) No monitoring/alerting exists for the new features, 4) Test coverage is at 40%. What order do you address these, and what do you explicitly SKIP?",
+      "response": "Let me assess each by IMPACT × LIKELIHOOD × FIXABILITY:\n\nMY PRIORITIZATION:\n\n1. MONITORING/ALERTING (Week 1) - DO FIRST\n   Why: Without monitoring, we won't know if we're failing post-launch. The other issues are things we KNOW about. What about the things we DON'T know? We need eyes on the system.\n   Effort: 3-5 days for critical path alerting\n   Risk if skipped: Flying blind after launch\n\n2. DUPLICATE ORDERS BUG (Week 1-2) - MUST FIX\n   Why: 0.1% sounds small but at launch scale:\n   - 10,000 orders/day = 10 duplicate orders\n   - Each duplicate = angry customer + manual refund + potential fraud\n   - Financial and trust impact is high\n   Effort: Probably 2-3 days once we identify the race condition\n   Risk if skipped: Customer complaints, revenue leakage, fraud potential\n\n3. API RESPONSE TIMES (Week 2-3) - PARTIALLY ADDRESS\n   Why: 2x slower than target matters, but 'target' might be aspirational. Questions:\n   - What IS the current response time? 200ms vs 400ms? Or 1s vs 2s?\n   - Is it causing timeouts or just slow?\n   I'd spend 1 week on quick wins (caching, obvious N+1 queries) but not deep optimization.\n   Risk if skipped: Poor user experience, potentially higher drop-off\n\n4. TEST COVERAGE (Week 3-4) - SKIP FOR NOW\n   Why: 40% coverage on NEW code vs existing code matters. If the launch features have 40% coverage, that's concerning. If it's overall codebase, less urgent.\n   What I'd do instead: Write tests for the CRITICAL PATHS only - checkout, payment, order creation. Not comprehensive coverage.\n   Risk if skipped: Bugs in edge cases, harder refactoring later\n\nWHAT I EXPLICITLY SKIP:\n- Increasing test coverage beyond critical paths\n- Performance optimization beyond quick wins\n- Any refactoring or 'cleanup' work\n- New feature requests that come up\n\nCOMMUNICATION:\nI'd present this prioritization to the team lead/PM with: 'Here's my assessment. The order bug and monitoring are non-negotiable. Performance I can partially address. Test coverage I recommend deferring. Do you see risks I'm missing?'",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Product manager says: 'We need the dashboard to load faster. Users are complaining.' No metrics provided. No budget defined. How do you approach this?",
+      "response": "This request is too vague to act on. Before writing any code, I need to turn 'faster' into a measurable target.\n\nQUESTIONS I'D ASK:\n\n1. 'What does \"load\" mean to users?'\n   - First paint? Interactive? Data fully loaded?\n   - 'Faster' for first paint vs full data load require different solutions\n\n2. 'Do we have current metrics?'\n   - What's the p50/p95 load time today?\n   - If we don't know current state, step 1 is measuring, not fixing\n\n3. 'What's the target?'\n   - 'Faster' isn't a target. 'Under 2 seconds' is.\n   - What would make users stop complaining?\n\n4. 'Which users are complaining?'\n   - Power users on fast connections? Mobile users in low-bandwidth regions?\n   - Are complaints from 5 people or 500?\n\n5. 'What's the budget (time/resources)?'\n   - Quick wins in 1 week vs deep optimization over 2 months\n\nIF PM CAN'T ANSWER:\n\nI'd propose: 'Let me spend 2 days gathering data. I'll instrument the dashboard with RUM metrics, identify the actual bottlenecks, and come back with specific problems and solutions ranked by effort vs impact.'\n\nWHAT I WOULDN'T DO:\n- Immediately start optimizing based on gut feel\n- Add caching everywhere 'just in case'\n- Assume I know what 'slow' means\n- Commit to a timeline without understanding scope\n\nPossible quick investigation:\n1. Run Lighthouse/WebPageTest on current dashboard\n2. Check if we have any RUM data already\n3. Look at API response times in our monitoring\n4. Check bundle size trends over last 6 months\n\nOften 'users are complaining' means 3 users complained and PM is pattern-matching. Or it means real performance regression. The data tells us which.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Your e-commerce system has Orders, Inventory, and Payments as separate microservices. A bug caused 50 orders to be charged but inventory was never decremented. How would you prevent this in the future? Discuss at least 2 different approaches with their trade-offs.",
+      "response": "This is a classic distributed transaction problem. The bug happened because we don't have atomicity across services. Let me discuss approaches:\n\nAPPROACH 1: SAGA PATTERN WITH COMPENSATION\n\nHow it works:\n1. Order created (pending state)\n2. Inventory reserved (can fail → cancel order)\n3. Payment charged (can fail → release inventory, cancel order)\n4. Order confirmed\n\nIf step 3 succeeds but step 2 had silently failed, compensation kicks in:\n- Detect inconsistency (inventory not decremented)\n- Trigger compensation (refund payment)\n- Mark order as failed with reason\n\nPros:\n- Services stay decoupled\n- Each service owns its data\n- Works with eventual consistency\n\nCons:\n- Compensation logic is complex\n- Temporary inconsistency exists\n- Need to handle compensation failures (what if refund fails?)\n\nAPPROACH 2: TRANSACTIONAL OUTBOX PATTERN\n\nHow it works:\n1. Order service writes order AND outbox event in SAME database transaction\n2. Separate process reads outbox, publishes events\n3. Inventory and Payment consume events\n4. Each maintains their own outbox for their downstream events\n\nPros:\n- Guarantees event is published if order is saved\n- No distributed transaction needed\n- At-least-once delivery guaranteed\n\nCons:\n- More infrastructure (outbox reader/publisher)\n- Need idempotent consumers (events may deliver twice)\n- Latency added by polling outbox\n\nAPPROACH 3: TWO-PHASE COMMIT (NOT RECOMMENDED BUT WORTH DISCUSSING)\n\nHow it works:\n- Coordinator asks all services to prepare\n- If all say yes, coordinator tells all to commit\n- If any says no, all rollback\n\nPros:\n- Strong consistency\n- Familiar ACID semantics\n\nCons:\n- Requires all services to support 2PC\n- Coordinator is SPOF\n- Locks held during prepare phase\n- Doesn't scale well\n- Most message brokers don't support it\n\nMY RECOMMENDATION:\n\nFor e-commerce specifically: APPROACH 1 (Saga) with APPROACH 2 (Outbox) for reliable event delivery.\n\nReasoning:\n- Inventory reservation is reversible (release stock)\n- Payment is reversible (refund)\n- Temporary inconsistency is acceptable (order in 'pending' state)\n- Strong consistency would add unacceptable latency to checkout\n\nBut for the specific bug (payment succeeded, inventory not decremented):\n\nThe root cause is likely:\n1. Inventory service crashed after receiving event but before processing\n2. Event was not retried (no durability)\n3. No reconciliation process caught the mismatch\n\nImmediate fixes:\n- Ensure events are persisted (Kafka, not in-memory queue)\n- Idempotent inventory consumer with retry\n- Daily reconciliation job: orders with payment but no inventory decrement",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "You're reviewing a junior developer's PR. The code works and passes tests, but you see: 5 useEffects in one component, inline styles everywhere, a 400-line component, and API calls directly in components (no service layer). The PR is already approved by one other reviewer. What do you do?",
+      "response": "Context matters here. Let me think through this:\n\nQUESTIONS I'D ASK MYSELF:\n1. Is this a critical path (checkout, payment) or a low-traffic admin page?\n2. How close is the deadline?\n3. Is this a pattern the junior will repeat?\n4. What's the team's established conventions?\n\nMY APPROACH:\n\nI WOULD NOT block the PR entirely. Here's why:\n- Another reviewer approved (maybe they discussed trade-offs I don't know)\n- Code works and tests pass\n- Blocking creates friction and may demoralize junior\n- Refactoring can happen later\n\nI WOULD leave comments with different severity levels:\n\n**MUST ADDRESS (blocking):**\n- None of these are blocking. Working code > perfect code for a first PR.\n\n**SHOULD ADDRESS (request changes but approvable):**\n- API calls in components: 'This works, but let's extract to a service. It'll make testing easier and this component reusable. Happy to pair on this if you want.'\n\n**CONSIDER FOR NEXT TIME (comment only, approve):**\n- 400-line component: 'This is getting long. For your next PR, let's chat about when to split components. No change needed here.'\n- 5 useEffects: 'This works but consider: could some of these be combined? Or extracted to custom hooks? Food for thought.'\n- Inline styles: 'Our team usually uses [styled-components/tailwind/CSS modules]. Not blocking, but let's be consistent in future PRs.'\n\n**ACTUAL APPROVAL COMMENT:**\n'Approving! Nice work getting this feature done. Left some comments for discussion - nothing blocking but would love to chat about some patterns that might help as codebase grows. Happy to pair on extracting that API layer if you want.'\n\nWHY THIS APPROACH:\n1. Junior ships their first feature (confidence boost)\n2. They learn without feeling criticized\n3. I've planted seeds for improvement\n4. We can refactor later with the junior (learning opportunity)\n\nWHAT I WOULDN'T DO:\n- Request changes on all 4 issues (death by code review)\n- Re-approve silently without comments (missed learning opportunity)\n- Rewrite it myself (junior learns nothing)\n- Have architecture discussion in PR comments (take it offline)",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": null
+    },
+    {
+      "question": "Your React Native app works perfectly in development but crashes immediately on production builds. The crash happens before any UI renders. Debug logs show nothing. What's your debugging approach for this 'silent crash' scenario?",
+      "response": "[Example excellent response for SCENARIO_FE_001]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows production builds strip debug info",
+            "Understands Metro bundler differences",
+            "Knows about ProGuard/R8 issues on Android",
+            "Aware of code signing issues on iOS"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Checks native crash logs (adb logcat, Xcode)",
+            "Verifies environment variables",
+            "Checks for missing native modules",
+            "Reviews Hermes vs JSC differences"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic debugging approach",
+            "Prioritizes likely causes"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific commands/tools",
+            "Common silent crash causes"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your team's shared component library (50+ components) is used by 12 applications. Every component change requires all 12 apps to update. Some teams are 3 major versions behind. Design a versioning and distribution strategy that allows independent updates while ensuring critical security patches reach all consumers.",
+      "response": "[Example excellent response for SCENARIO_FE_002]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands semantic versioning deeply",
+            "Knows monorepo vs multi-repo trade-offs",
+            "Aware of peer dependency strategies",
+            "Considers breaking change impact"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Version range strategy",
+            "Security patch distribution",
+            "Deprecation process",
+            "Migration guides requirement"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear versioning policy",
+            "Explains enforcement mechanism"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Real library examples",
+            "Tooling suggestions"
+          ]
+        }
+      }
+    },
+    {
+      "question": "At 3 AM, PagerDuty alerts: 'Order Service Error Rate > 50%'. You're the on-call engineer. The service uses Spring Boot, PostgreSQL, and Redis. Walk through your first 10 minutes of incident response. What do you check and in what order?",
+      "response": "[Example excellent response for SCENARIO_BE_001]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Prioritizes correctly (metrics → logs → traces)",
+            "Knows key dashboards to check",
+            "Understands dependency impact",
+            "Knows common failure patterns"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Checks service health endpoint",
+            "Reviews error logs",
+            "Checks downstream dependencies",
+            "Verifies recent deployments"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear priority order",
+            "Systematic approach"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific commands/tools",
+            "Metric names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your payment processing system must comply with PCI-DSS. Currently, card numbers pass through your order service before reaching the payment gateway. The security team says this makes the order service in-scope for PCI compliance, increasing audit costs by $200K/year. Redesign the architecture to minimize PCI scope while maintaining functionality.",
+      "response": "[Example excellent response for SCENARIO_BE_002]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands PCI scope reduction strategies",
+            "Knows tokenization concept",
+            "Aware of iframes/hosted fields pattern",
+            "Understands data flow implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Frontend direct submission to gateway",
+            "Token-based backend reference",
+            "Audit trail without card data",
+            "Error handling without exposure"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture change",
+            "Explains scope impact"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Payment gateway features",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Users report that your React app 'feels slow' but your Lighthouse performance score is 95. The app fetches data from 6 different APIs on page load. What metrics should you investigate beyond Lighthouse, and what improvements would you consider?",
+      "response": "[Example excellent response for SCENARIO_FE_003]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows Lighthouse limitations (synthetic vs real)",
+            "Understands perceived performance vs metrics",
+            "Aware of waterfall requests impact",
+            "Knows RUM vs synthetic testing"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Suggests RUM metrics (CWV in field)",
+            "Mentions request parallelization",
+            "Considers skeleton screens",
+            "Addresses API call optimization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear investigation approach",
+            "Prioritized improvements"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools",
+            "Metric names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your inventory service uses eventual consistency. During a flash sale, you notice: Order A reserves last item at 10:00:00.001, Order B reserves same item at 10:00:00.002, but both succeed because consistency propagation took 50ms. How would you prevent this overselling while keeping the system eventually consistent?",
+      "response": "[Example excellent response for SCENARIO_BE_003]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands optimistic vs pessimistic locking",
+            "Knows distributed locking options",
+            "Aware of reservation pattern",
+            "Understands consistency trade-offs"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Proposes reservation with TTL",
+            "Mentions distributed lock (Redis)",
+            "Considers compensating transactions",
+            "Addresses lock contention"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear solution architecture",
+            "Explains trade-offs"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific implementation patterns",
+            "Technology choices"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your company is launching in 3 new countries. The React app must support: RTL languages (Arabic, Hebrew), currency formatting (different separators, symbol positions), date formats, and time zones. Current codebase has hardcoded formats everywhere. Describe your internationalization (i18n) strategy and technical approach.",
+      "response": "[Example excellent response for SCENARIO_FE_004]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows i18n library options (react-intl, i18next)",
+            "Understands RTL CSS challenges",
+            "Aware of Intl API for formatting",
+            "Knows locale data loading strategies"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "String extraction approach",
+            "RTL layout handling",
+            "Number/date/currency via Intl",
+            "Locale switching mechanism"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear migration strategy",
+            "Prioritized implementation"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Library recommendations",
+            "CSS RTL patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your microservices deployment on Kubernetes experiences intermittent 'connection reset' errors between services. It happens ~2% of the time, only between specific service pairs, and more frequently during deployments. Health checks pass. What's your investigation approach?",
+      "response": "[Example excellent response for SCENARIO_BE_004]",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows K8s networking fundamentals",
+            "Understands connection draining",
+            "Aware of pod termination lifecycle",
+            "Knows about keep-alive issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Checks preStop hooks",
+            "Reviews termination grace period",
+            "Investigates service mesh/ingress",
+            "Considers DNS caching"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic investigation",
+            "Clear hypothesis formation"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific K8s config checks",
+            "Tool recommendations"
+          ]
+        }
+      }
+    },
+    {
+      "question": "React app's bundle size increased from 500KB to 2.5MB after adding a charting library. Lighthouse score dropped from 90 to 65. How do you investigate and fix this?",
+      "response": "I'd start by using React DevTools Profiler to identify the performance bottleneck. I'd check the Network tab to see if there are blocking requests. For the bundle size issue, I'd run webpack-bundle-analyzer to see what's taking space. The charting library might be importing the entire library instead of tree-shaking. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Replace the heavy charting library with a lighter alternative or use dynamic imports, 3) Image optimization with next/image or similar, 4) Remove unused dependencies. I'd also check if the library is being imported correctly - sometimes importing from the wrong path pulls in the entire bundle.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "React app's bundle size increased from 500KB to 2.5MB after adding a charting library. Lighthouse score dropped from 90 to 65. How do you investigate and fix this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 69,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Next.js app takes 12 seconds to first contentful paint on mobile 3G. The page shows a product catalog with 30 items. Users are abandoning before the page loads. What's your optimization strategy?",
+      "response": "I'd start by using React DevTools Profiler to identify the performance bottleneck. I'd check the Network tab to see if there are blocking requests. For the bundle size issue, I'd run webpack-bundle-analyzer to see what's taking space. The charting library might be importing the entire library instead of tree-shaking. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Replace the heavy charting library with a lighter alternative or use dynamic imports, 3) Image optimization with next/image or similar, 4) Remove unused dependencies. I'd also check if the library is being imported correctly - sometimes importing from the wrong path pulls in the entire bundle.",
+      "expected_score": 89,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Next.js app takes 12 seconds to first contentful paint on mobile 3G. The page shows a product catalog with 30 items. Users are abandoning before the page loads. What's your optimization strategy?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A React component that displays user notifications re-renders 200+ times per minute even when no new notifications arrive. The component uses Redux and receives updates from a WebSocket. How do you debug and fix this?",
+      "response": "I'd start by using React DevTools Profiler to identify the performance bottleneck. I'd check the Network tab to see if there are blocking requests. For the bundle size issue, I'd run webpack-bundle-analyzer to see what's taking space. The charting library might be importing the entire library instead of tree-shaking. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Replace the heavy charting library with a lighter alternative or use dynamic imports, 3) Image optimization with next/image or similar, 4) Remove unused dependencies. I'd also check if the library is being imported correctly - sometimes importing from the wrong path pulls in the entire bundle.",
+      "expected_score": 87,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A React component that displays user notifications re-renders 200+ times per minute even when no new notifications arrive. The component uses Redux and receives updates from a WebSocket. How do you debug and fix this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 67,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your e-commerce checkout page has a payment form with 8 fields. Users report that typing feels laggy, especially on mobile. The form uses controlled components with validation on every keystroke. How would you optimize this?",
+      "response": "I'd start by using React DevTools Profiler to identify the performance bottleneck. I'd check the Network tab to see if there are blocking requests. For the bundle size issue, I'd run webpack-bundle-analyzer to see what's taking space. The charting library might be importing the entire library instead of tree-shaking. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Replace the heavy charting library with a lighter alternative or use dynamic imports, 3) Image optimization with next/image or similar, 4) Remove unused dependencies. I'd also check if the library is being imported correctly - sometimes importing from the wrong path pulls in the entire bundle.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your e-commerce checkout page has a payment form with 8 fields. Users report that typing feels laggy, especially on mobile. The form uses controlled components with validation on every keystroke. How would you optimize this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 64,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A dashboard page loads data from 12 different API endpoints sequentially. Total load time is 8 seconds. The PM wants it under 2 seconds. What's your approach?",
+      "response": "I'd start by using React DevTools Profiler to identify the performance bottleneck. I'd check the Network tab to see if there are blocking requests. For the bundle size issue, I'd run webpack-bundle-analyzer to see what's taking space. The charting library might be importing the entire library instead of tree-shaking. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Replace the heavy charting library with a lighter alternative or use dynamic imports, 3) Image optimization with next/image or similar, 4) Remove unused dependencies. I'd also check if the library is being imported correctly - sometimes importing from the wrong path pulls in the entire bundle.",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A dashboard page loads data from 12 different API endpoints sequentially. Total load time is 8 seconds. The PM wants it under 2 seconds. What's your approach?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 65,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies correct tools for measurement",
+            "Understands performance metrics",
+            "Knows common performance bottlenecks"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers measurement methodology",
+            "Mentions optimization techniques",
+            "Addresses root cause"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes",
+            "Explains reasoning"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tools mentioned",
+            "Real-world patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app has 50 components sharing user authentication state. Currently using Context API, but changing user data causes all 50 components to re-render. How would you optimize this?",
+      "response": "I'd split the Context into multiple smaller contexts - one for auth, one for user preferences, etc. This prevents unnecessary re-renders. For the shopping cart, I'd use a combination of localStorage for persistence, BroadcastChannel API for cross-tab sync, and IndexedDB for offline support. I'd structure it with a custom hook that manages all three layers. For the form wizard, I'd use useReducer with localStorage persistence. The state would include current step, form data, and validation state.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app has 50 components sharing user authentication state. Currently using Context API, but changing user data causes all 50 components to re-render. How would you optimize this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 69,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A shopping cart component needs to persist across page refreshes, sync across browser tabs, and work offline. How would you implement this?",
+      "response": "I'd split the Context into multiple smaller contexts - one for auth, one for user preferences, etc. This prevents unnecessary re-renders. For the shopping cart, I'd use a combination of localStorage for persistence, BroadcastChannel API for cross-tab sync, and IndexedDB for offline support. I'd structure it with a custom hook that manages all three layers. For the form wizard, I'd use useReducer with localStorage persistence. The state would include current step, form data, and validation state.",
+      "expected_score": 90,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A shopping cart component needs to persist across page refreshes, sync across browser tabs, and work offline. How would you implement this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 61,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your form wizard has 5 steps with conditional logic. Users can navigate back and forth. Form state needs to persist if they leave mid-way. How do you structure the state management?",
+      "response": "I'd split the Context into multiple smaller contexts - one for auth, one for user preferences, etc. This prevents unnecessary re-renders. For the shopping cart, I'd use a combination of localStorage for persistence, BroadcastChannel API for cross-tab sync, and IndexedDB for offline support. I'd structure it with a custom hook that manages all three layers. For the form wizard, I'd use useReducer with localStorage persistence. The state would include current step, form data, and validation state.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your form wizard has 5 steps with conditional logic. Users can navigate back and forth. Form state needs to persist if they leave mid-way. How do you structure the state management?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 69,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A real-time chat component receives messages via WebSocket. Messages need to be displayed, persisted locally, and synced with server. How do you manage this state?",
+      "response": "I'd split the Context into multiple smaller contexts - one for auth, one for user preferences, etc. This prevents unnecessary re-renders. For the shopping cart, I'd use a combination of localStorage for persistence, BroadcastChannel API for cross-tab sync, and IndexedDB for offline support. I'd structure it with a custom hook that manages all three layers. For the form wizard, I'd use useReducer with localStorage persistence. The state would include current step, form data, and validation state.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A real-time chat component receives messages via WebSocket. Messages need to be displayed, persisted locally, and synced with server. How do you manage this state?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands state management patterns",
+            "Knows when to use different approaches",
+            "Considers re-render implications"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers state structure",
+            "Addresses persistence",
+            "Considers synchronization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Justifies choices"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific patterns",
+            "Implementation details"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your company has 8 teams building features on the same React monorepo. Build times are 15 minutes, merge conflicts are daily, and deployments require all teams to coordinate. How would you restructure this?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 85,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your company has 8 teams building features on the same React monorepo. Build times are 15 minutes, merge conflicts are daily, and deployments require all teams to coordinate. How would you restructure this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 69,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A design system component library is used by 15 applications. Some teams are 4 major versions behind. Security patches need to reach all consumers immediately. Design a distribution strategy.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A design system component library is used by 15 applications. Some teams are 4 major versions behind. Security patches need to reach all consumers immediately. Design a distribution strategy.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app needs to support 20 languages with RTL support, currency formatting, and timezone handling. Current codebase has hardcoded formats in 200+ files. Describe your i18n migration strategy.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 87,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app needs to support 20 languages with RTL support, currency formatting, and timezone handling. Current codebase has hardcoded formats in 200+ files. Describe your i18n migration strategy.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 64,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A micro-frontend architecture needs to share authentication, routing, and a design system across 5 independently deployable apps. How do you design the shared infrastructure?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A micro-frontend architecture needs to share authentication, routing, and a design system across 5 independently deployable apps. How do you design the shared infrastructure?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app's memory usage grows from 50MB to 2GB over 30 minutes of use. Users report browser crashes. How do you diagnose and fix memory leaks?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 91,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your React app's memory usage grows from 50MB to 2GB over 30 minutes of use. Users report browser crashes. How do you diagnose and fix memory leaks?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A data visualization dashboard renders 10,000 data points on a canvas. Panning and zooming becomes laggy. How do you optimize rendering performance?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A data visualization dashboard renders 10,000 data points on a canvas. Panning and zooming becomes laggy. How do you optimize rendering performance?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your app uses Service Workers for offline support. Users report that after updates, they see stale content for days. How do you handle cache invalidation and updates?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 87,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your app uses Service Workers for offline support. Users report that after updates, they see stale content for days. How do you handle cache invalidation and updates?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A PostgreSQL query that joins 5 tables takes 8 seconds. The query runs 100 times per minute. Database CPU is at 90%. How do you optimize this?",
+      "response": "First, I'd check the query execution plan using EXPLAIN ANALYZE. The 8-second query likely has a missing index or inefficient join order. I'd look for: 1) Sequential scans on large tables, 2) Missing indexes on join columns, 3) Inefficient WHERE clause filters. I'd add composite indexes based on the query pattern. For the connection pool issue, I'd check pg_stat_activity to see what's holding connections - likely long-running transactions or connection leaks. I'd implement connection pooling with PgBouncer and add monitoring for connection usage.",
+      "expected_score": 89,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A PostgreSQL query that joins 5 tables takes 8 seconds. The query runs 100 times per minute. Database CPU is at 90%. How do you optimize this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your MongoDB collection has 50 million documents. A query filtering by date range and status takes 12 seconds. The same query with just status takes 200ms. Explain the issue and solution.",
+      "response": "First, I'd check the query execution plan using EXPLAIN ANALYZE. The 8-second query likely has a missing index or inefficient join order. I'd look for: 1) Sequential scans on large tables, 2) Missing indexes on join columns, 3) Inefficient WHERE clause filters. I'd add composite indexes based on the query pattern. For the connection pool issue, I'd check pg_stat_activity to see what's holding connections - likely long-running transactions or connection leaks. I'd implement connection pooling with PgBouncer and add monitoring for connection usage.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your MongoDB collection has 50 million documents. A query filtering by date range and status takes 12 seconds. The same query with just status takes 200ms. Explain the issue and solution.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 63,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Spring Boot application's database connection pool (max 20 connections) is exhausted during peak hours. Database CPU is only 30%. What's causing this and how do you fix it?",
+      "response": "First, I'd check the query execution plan using EXPLAIN ANALYZE. The 8-second query likely has a missing index or inefficient join order. I'd look for: 1) Sequential scans on large tables, 2) Missing indexes on join columns, 3) Inefficient WHERE clause filters. I'd add composite indexes based on the query pattern. For the connection pool issue, I'd check pg_stat_activity to see what's holding connections - likely long-running transactions or connection leaks. I'd implement connection pooling with PgBouncer and add monitoring for connection usage.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Spring Boot application's database connection pool (max 20 connections) is exhausted during peak hours. Database CPU is only 30%. What's causing this and how do you fix it?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your order service writes to PostgreSQL and publishes to Kafka. During a flash sale, you notice some orders are saved but Kafka messages are lost. How do you ensure consistency?",
+      "response": "First, I'd check the query execution plan using EXPLAIN ANALYZE. The 8-second query likely has a missing index or inefficient join order. I'd look for: 1) Sequential scans on large tables, 2) Missing indexes on join columns, 3) Inefficient WHERE clause filters. I'd add composite indexes based on the query pattern. For the connection pool issue, I'd check pg_stat_activity to see what's holding connections - likely long-running transactions or connection leaks. I'd implement connection pooling with PgBouncer and add monitoring for connection usage.",
+      "expected_score": 87,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your order service writes to PostgreSQL and publishes to Kafka. During a flash sale, you notice some orders are saved but Kafka messages are lost. How do you ensure consistency?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 67,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows query optimization techniques",
+            "Understands indexing strategies",
+            "Can diagnose performance issues"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers investigation approach",
+            "Mentions optimization techniques",
+            "Addresses monitoring"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic approach",
+            "Clear prioritization"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific SQL commands",
+            "Tool names"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A product catalog API is called 10,000 times per minute. 80% of requests are for the same 100 products. Current response time is 200ms. How would you implement caching?",
+      "response": "I'd implement a multi-tier caching strategy: 1) Application-level cache (Caffeine/Guava) for the hot 100 products with 5-minute TTL, 2) Redis for distributed caching with 10-minute TTL, 3) CDN caching for static product images. For the hot key problem, I'd use local caching in the application layer to reduce Redis load, and potentially shard the key across multiple Redis keys. For cache invalidation, I'd use a cache-aside pattern with TTL and explicit invalidation on updates via a message queue.",
+      "expected_score": 87,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A product catalog API is called 10,000 times per minute. 80% of requests are for the same 100 products. Current response time is 200ms. How would you implement caching?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 68,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Redis cache has a hot key problem: 'featured_products' is accessed 50,000 times/second, hitting a single Redis node. Latency spikes to 500ms. How do you solve this?",
+      "response": "I'd implement a multi-tier caching strategy: 1) Application-level cache (Caffeine/Guava) for the hot 100 products with 5-minute TTL, 2) Redis for distributed caching with 10-minute TTL, 3) CDN caching for static product images. For the hot key problem, I'd use local caching in the application layer to reduce Redis load, and potentially shard the key across multiple Redis keys. For cache invalidation, I'd use a cache-aside pattern with TTL and explicit invalidation on updates via a message queue.",
+      "expected_score": 88,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your Redis cache has a hot key problem: 'featured_products' is accessed 50,000 times/second, hitting a single Redis node. Latency spikes to 500ms. How do you solve this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 68,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A user profile API caches data for 5 minutes. Users complain they see stale data after updating their profile. How do you handle cache invalidation?",
+      "response": "I'd implement a multi-tier caching strategy: 1) Application-level cache (Caffeine/Guava) for the hot 100 products with 5-minute TTL, 2) Redis for distributed caching with 10-minute TTL, 3) CDN caching for static product images. For the hot key problem, I'd use local caching in the application layer to reduce Redis load, and potentially shard the key across multiple Redis keys. For cache invalidation, I'd use a cache-aside pattern with TTL and explicit invalidation on updates via a message queue.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A user profile API caches data for 5 minutes. Users complain they see stale data after updating their profile. How do you handle cache invalidation?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 64,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your application caches API responses in Redis. After a deployment, users see old data for hours. How do you ensure cache is cleared on deployment?",
+      "response": "I'd implement a multi-tier caching strategy: 1) Application-level cache (Caffeine/Guava) for the hot 100 products with 5-minute TTL, 2) Redis for distributed caching with 10-minute TTL, 3) CDN caching for static product images. For the hot key problem, I'd use local caching in the application layer to reduce Redis load, and potentially shard the key across multiple Redis keys. For cache invalidation, I'd use a cache-aside pattern with TTL and explicit invalidation on updates via a message queue.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your application caches API responses in Redis. After a deployment, users see old data for hours. How do you ensure cache is cleared on deployment?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 68,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands caching patterns",
+            "Knows cache invalidation strategies",
+            "Aware of cache consistency"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers cache layers",
+            "Addresses invalidation",
+            "Considers failure modes"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear strategy explanation",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific technologies",
+            "Implementation patterns"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Kafka consumer processes order events. During peak traffic, consumer lag grows to 1 million messages. Processing time per message is 50ms. How do you scale this?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 89,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Kafka consumer processes order events. During peak traffic, consumer lag grows to 1 million messages. Processing time per message is 50ms. How do you scale this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 63,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your RabbitMQ queue has 500,000 messages. Consumers are processing at 100 messages/second. At this rate, it will take 83 minutes to clear. How do you handle this?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 89,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your RabbitMQ queue has 500,000 messages. Consumers are processing at 100 messages/second. At this rate, it will take 83 minutes to clear. How do you handle this?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Kafka producer sends 10,000 messages/second. Some messages are lost during network hiccups. How do you ensure message delivery?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Kafka producer sends 10,000 messages/second. Some messages are lost during network hiccups. How do you ensure message delivery?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your event-driven system uses Kafka. After a service restart, some events are processed twice. How do you implement idempotency?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 91,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your event-driven system uses Kafka. After a service restart, some events are processed twice. How do you implement idempotency?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 63,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your microservices architecture has 20 services. During deployments, you notice intermittent connection resets between services. It happens 2% of the time, more frequently during deployments. How do you investigate?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 91,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your microservices architecture has 20 services. During deployments, you notice intermittent connection resets between services. It happens 2% of the time, more frequently during deployments. How do you investigate?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 67,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A distributed lock service using Redis needs to handle: lock acquisition with timeout, automatic expiry, lock extension, and Redis failover. Design the implementation.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A distributed lock service using Redis needs to handle: lock acquisition with timeout, automatic expiry, lock extension, and Redis failover. Design the implementation.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 67,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your payment system processes 50,000 transactions/minute. Requirements: never charge twice, never lose a payment, respond within 500ms. Design the architecture.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Your payment system processes 50,000 transactions/minute. Requirements: never charge twice, never lose a payment, respond within 500ms. Design the architecture.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 67,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A notification service must deliver 2 million push notifications within 10 minutes during a product launch. How do you design this for scale and reliability?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 91,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A notification service must deliver 2 million push notifications within 10 minutes during a product launch. How do you design this for scale and reliability?",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a rate limiter for an API handling 200,000 requests/second across 100 servers. Need both per-user limits (100 req/min) and global limits (10M req/min).",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 89,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a rate limiter for an API handling 200,000 requests/second across 100 servers. Need both per-user limits (100 req/min) and global limits (10M req/min).",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 61,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a search system for an e-commerce site with 10 million products. Requirements: sub-100ms search latency, support for filters (price, category, brand), and autocomplete.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 86,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a search system for an e-commerce site with 10 million products. Requirements: sub-100ms search latency, support for filters (price, category, brand), and autocomplete.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 60,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a real-time analytics system that processes 1 billion events per day. Need to support: real-time dashboards, historical queries, and anomaly detection.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a real-time analytics system that processes 1 billion events per day. Need to support: real-time dashboards, historical queries, and anomaly detection.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 65,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a file upload service that handles 10,000 concurrent uploads, files up to 5GB, with progress tracking and resumable uploads.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 92,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "Design a file upload service that handles 10,000 concurrent uploads, files up to 5GB, with progress tracking and resumable uploads.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 62,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "At 2 AM, alerts fire: 'API error rate > 50%'. Your service handles payments. Database CPU is 5%, connection pool is exhausted. Walk through your first 15 minutes.",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 94,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "At 2 AM, alerts fire: 'API error rate > 50%'. Your service handles payments. Database CPU is 5%, connection pool is exhausted. Walk through your first 15 minutes.",
+      "response": "I would investigate the issue by checking the relevant metrics and logs. I'd look for common causes like missing indexes, inefficient queries, or resource constraints. I'd implement optimizations like caching, code splitting, or connection pooling depending on the issue. I'd also add monitoring to track improvements.",
+      "expected_score": 66,
+      "quality": "good",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    },
+    {
+      "question": "A Kafka consumer has been down for 2 hours. When it restarts, it needs to process 5 million backlogged messages. Normal processing rate is 1,000 messages/second. How do you handle this?",
+      "response": "I'd approach this systematically. First, I'd measure and identify the root cause using appropriate tools. Then I'd prioritize fixes by impact and effort. I'd consider trade-offs and implement a solution that balances performance, maintainability, and user experience.",
+      "expected_score": 93,
+      "quality": "excellent",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Technical correctness",
+            "Understanding of concepts"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Coverage of key points",
+            "Addresses all aspects"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation",
+            "Well-structured"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Relevant examples provided"
+          ]
+        }
+      }
+    }
+  ]
+}

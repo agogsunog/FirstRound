@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: screenflow-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-screenflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-screenflow_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-screenflow}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U screenflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Ollama LLM Service for AI Evaluation
+  ollama:
+    image: ollama/ollama:latest
+    container_name: screenflow-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    restart: unless-stopped
+    # Pull the model on startup
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull mistral && wait"]
+
+  # Next.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: screenflow-app
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-screenflow}:${POSTGRES_PASSWORD:-screenflow_secret}@postgres:5432/${POSTGRES_DB:-screenflow}
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral}
+      - NODE_ENV=production
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+
+  # Database Admin (optional - for development)
+  adminer:
+    image: adminer:latest
+    container_name: screenflow-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    profiles:
+      - dev
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  ollama_data:
+
+networks:
+  default:
+    name: screenflow-network
+

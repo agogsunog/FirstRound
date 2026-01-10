@@ -1,0 +1,444 @@
+{
+  "dataset_metadata": {
+    "version": "2.0",
+    "purpose": "Training dataset for Ollama/Mistral model - ScreenFlow Assessment Platform",
+    "design_philosophy": [
+      "Questions require personal experience and judgment calls",
+      "No single correct answer - evaluates reasoning quality",
+      "Ambiguous scenarios requiring clarification questions",
+      "Trade-off analysis over factual recall",
+      "Specific numbers and constraints prevent generic answers",
+      "Ask 'why' and 'why not' to expose depth",
+      "Include failure scenarios - how candidates handle mistakes"
+    ],
+    "anti_ai_strategies": [
+      "Require opinion/preference with justification",
+      "Ask about past failures and learnings",
+      "Include contradictory requirements forcing trade-offs",
+      "Request prioritization with reasoning",
+      "Ask what they would NOT do and why",
+      "Include incomplete information requiring questions back",
+      "Time-pressure scenarios with imperfect solutions"
+    ]
+  },
+  "training_examples": [
+    {
+      "id": "TRAIN_FE_001",
+      "category": "FE_SDE2",
+      "type": "scenario_reasoning",
+      "question": "You join a team with a 3-year-old React codebase. The app works but: class components everywhere, no TypeScript, Redux for everything including form state, 200+ npm packages, and 12-minute build times. You have 6 months and one other developer. What do you modernize FIRST and what do you deliberately LEAVE ALONE? Justify your prioritization.",
+      "what_this_tests": [
+        "Pragmatic decision-making over perfectionism",
+        "Understanding of refactoring ROI",
+        "Team capacity planning",
+        "Risk assessment"
+      ],
+      "good_answer_example": {
+        "response": "I'd prioritize based on daily pain points and risk, not theoretical best practices.\n\nFIRST PRIORITY - Build time (Week 1-4):\n12-minute builds kill productivity. I'd analyze the bundle, likely find duplicate dependencies, add build caching, maybe split into smaller chunks. This gives immediate ROI for both developers every single day.\n\nSECOND - TypeScript for new code only (Ongoing):\nI wouldn't convert existing files. I'd configure TS to allow JS files, write all NEW code in TypeScript. Over 6 months, maybe 30% of touched files get typed. Zero risk to working code.\n\nDELIBERATELY LEAVE ALONE:\n- Class components that work fine. Functional components aren't 'better' if the class works. Converting is pure risk, zero user benefit.\n- Redux for global state. Yes it's overused, but ripping it out mid-project is how you introduce bugs. I'd stop ADDING Redux for new local state, but existing Redux stays.\n- The 200 packages. Unless there's a security vulnerability, auditing packages is a rabbit hole. I'd just stop adding new ones carelessly.\n\nWhy this order? Build time affects us 50+ times daily. TypeScript prevents future bugs. The other stuff is engineering vanity - users don't care if we use hooks or classes.",
+        "score": 92,
+        "scoring_rationale": {
+          "pragmatism": "Excellent - focuses on developer productivity over theoretical purity",
+          "risk_awareness": "Strong - explicitly avoids high-risk low-reward changes",
+          "justification": "Clear reasoning for each decision",
+          "real_world_thinking": "Shows understanding that working code has value"
+        }
+      },
+      "mediocre_answer_example": {
+        "response": "I would start by converting all class components to functional components with hooks because hooks are the modern way to write React. Then I would add TypeScript to the entire codebase for type safety. After that, I would replace Redux with React Query for server state and Context for local state. Finally, I would audit all npm packages and remove unused ones to reduce build time.",
+        "score": 45,
+        "scoring_rationale": {
+          "pragmatism": "Poor - suggests full rewrites without considering risk",
+          "risk_awareness": "Weak - doesn't acknowledge that working code has value",
+          "justification": "Generic - 'modern way' is not a business justification",
+          "real_world_thinking": "Lacks understanding of time constraints and team capacity"
+        }
+      },
+      "poor_answer_indicators": [
+        "Suggests rewriting everything",
+        "Uses phrases like 'best practice' without context",
+        "Doesn't mention risk or time constraints",
+        "Prioritizes 'modern' over 'working'",
+        "No mention of what to leave alone"
+      ],
+      "follow_up_probes": [
+        "What if the PM pushes back and says users don't care about build time?",
+        "How would you convince a junior developer not to convert those class components?",
+        "What's ONE thing you might regret about this approach in 6 months?"
+      ]
+    },
+    {
+      "id": "TRAIN_FE_002",
+      "category": "FE_SDE2",
+      "type": "debugging_incomplete_info",
+      "question": "A user reports: 'The checkout button doesn't work.' That's all the info you have. Customer support can't reproduce it. What are your first 5 questions, and what's your debugging approach if you still can't reproduce after getting answers?",
+      "what_this_tests": [
+        "Systematic debugging thinking",
+        "Asking clarifying questions",
+        "Handling ambiguous problems",
+        "Customer empathy"
+      ],
+      "good_answer_example": {
+        "response": "First 5 questions I'd ask:\n\n1. 'What happens when you click?' - Does nothing? Error message? Spinner forever? Redirects wrong? This tells me if it's a JS error, API failure, or UX confusion.\n\n2. 'What browser and device?' - Safari has different issues than Chrome. Mobile vs desktop matters. I'd also ask browser version.\n\n3. 'Are you logged in? Guest checkout?' - Auth state often causes checkout issues. Session expiry is common.\n\n4. 'What's in your cart?' - Specific products might have issues. A $0 item, out-of-stock item, or item requiring age verification could break flows differently.\n\n5. 'Has it EVER worked for you?' - First-time user vs returning customer changes the hypothesis. Cookie/localStorage issues affect returning users differently.\n\nIf I still can't reproduce:\n\n1. Check error monitoring (Sentry/LogRocket) filtered by that user's ID or session\n2. Look at server logs for their checkout attempts - any 4xx/5xx?\n3. Ask them to try incognito mode - rules out extensions/cache\n4. If possible, ask for a screen recording or screenshot\n5. Check if their account has anything unusual - payment method issues, address validation failures, fraud flags\n\nLast resort: Add temporary verbose logging to checkout flow, ask them to try again, then check logs immediately.",
+        "score": 88,
+        "scoring_rationale": {
+          "systematic_approach": "Strong - questions narrow down problem space efficiently",
+          "practical_debugging": "Excellent - mentions real tools and techniques",
+          "customer_focus": "Good - questions are user-friendly, not technical jargon",
+          "escalation_path": "Clear progression from easy to harder debugging"
+        }
+      },
+      "poor_answer_indicators": [
+        "Jumps to code review without gathering info",
+        "Asks overly technical questions user can't answer",
+        "Only suggests 'check the console logs'",
+        "Doesn't mention error monitoring tools",
+        "No empathy for user frustration"
+      ]
+    },
+    {
+      "id": "TRAIN_FE_003",
+      "category": "FE_SDE3",
+      "type": "trade_off_analysis",
+      "question": "Your company wants to build a design system. Option A: Use an existing library (Material UI, Chakra) and customize it. Option B: Build from scratch for full control. You have 2 developers for 3 months. The system will be used by 6 product teams. Make a recommendation and defend it against the opposite choice.",
+      "what_this_tests": [
+        "Build vs buy decision making",
+        "Understanding hidden costs",
+        "Defending decisions under pressure",
+        "Long-term thinking"
+      ],
+      "good_answer_example": {
+        "response": "My recommendation: Option A - Customize existing library (I'd choose Chakra over MUI).\n\nWhy Chakra specifically:\n- More composable than MUI, easier to customize without fighting the framework\n- Smaller bundle than MUI\n- Style props make theming straightforward\n\nWhy customize vs build:\n\n1. TIME MATH: 2 devs × 3 months = 6 person-months. A production design system has: buttons, inputs, selects, modals, tooltips, tables, forms, date pickers, accessibility, responsive design, documentation, testing. From scratch, we'd deliver maybe 30% of what Chakra already has, with more bugs.\n\n2. ACCESSIBILITY: Chakra has years of a11y work baked in. Building accessible components correctly takes 3x longer than 'making it look right'. We'd ship inaccessible components and fix them for years.\n\n3. 6 TEAMS WAITING: If we build from scratch, teams either wait 6+ months or build their own inconsistent components. Chakra lets us deliver a themed system in month 1, then customize.\n\nDEFENDING AGAINST 'BUILD FROM SCRATCH' ARGUMENTS:\n\n'We need full control' → We get 90% control with Chakra's style system. The 10% we can't control (like internal DOM structure) rarely matters. If it does for ONE component, we build that one from scratch.\n\n'Third-party dependency risk' → Chakra is MIT licensed. If abandoned, we fork it. The risk of dependency < risk of maintaining everything ourselves.\n\n'It won't match our brand' → Chakra is intentionally unstyled compared to MUI. We apply our own design tokens. I've seen Chakra apps that look nothing like each other.\n\nThe one case I'd build from scratch: If the company had a VERY unusual design language (like a game company with custom UI paradigms). A standard SaaS product doesn't qualify.",
+        "score": 94,
+        "scoring_rationale": {
+          "decision_clarity": "Clear recommendation with specific choice",
+          "quantitative_reasoning": "Time math shows practical thinking",
+          "counter_arguments": "Proactively addresses objections",
+          "nuance": "Acknowledges when the opposite choice might be right"
+        }
+      },
+      "poor_answer_indicators": [
+        "Can't make a clear recommendation",
+        "Doesn't do time/resource math",
+        "Ignores accessibility concerns",
+        "Says 'it depends' without conditions",
+        "Can't defend against counter-arguments"
+      ]
+    },
+    {
+      "id": "TRAIN_FE_004",
+      "category": "FE_SDE2",
+      "type": "failure_learning",
+      "question": "Tell me about a time you shipped a frontend bug to production that affected users. What was the bug, why did it slip through, and what did you change to prevent similar issues?",
+      "what_this_tests": [
+        "Honesty about failures",
+        "Root cause analysis ability",
+        "Learning and improvement mindset",
+        "Process thinking"
+      ],
+      "good_answer_example": {
+        "response": "Last year I shipped a bug where the 'Apply Coupon' button worked on desktop but was unclickable on mobile. It affected checkout for ~4 hours before we caught it.\n\nTHE BUG:\nI added a promotional banner above the checkout form. On mobile, the banner's z-index and positioning caused it to invisibly overlay the coupon button. The button looked fine but clicks were captured by the transparent banner overlay.\n\nWHY IT SLIPPED THROUGH:\n1. I tested on desktop and mobile SEPARATELY, but not the specific flow of scrolling to coupon section on mobile\n2. Our mobile testing was 'does it look right?' not 'does it work right?'\n3. CI had no interaction tests for mobile viewport\n4. Code review focused on the banner code, not its impact on existing elements\n\nWHAT I CHANGED:\n\n1. PERSONAL: I now test EVERY clickable element after adding any positioned/z-indexed element. It's paranoid but it's 30 seconds.\n\n2. TEAM PROCESS: Added Cypress tests for critical paths (checkout, signup, payment) that run at mobile viewport. Not comprehensive, but catches this class of bug.\n\n3. CODE REVIEW CHECKLIST: When reviewing CSS with position/z-index, reviewer must check for overlay issues. We added this to our PR template.\n\n4. MONITORING: Added click tracking to critical buttons. If coupon button clicks drop to zero, we get alerted. Wouldn't have prevented the bug but would have caught it in minutes not hours.\n\nThe embarrassing part: I'd made similar mistakes before but never formalized the learnings. This time I wrote it up in our team wiki.",
+        "score": 90,
+        "scoring_rationale": {
+          "honesty": "Admits specific real failure",
+          "root_cause": "Identifies multiple contributing factors",
+          "systemic_fix": "Changes process, not just personal behavior",
+          "specificity": "Concrete details, not vague lessons"
+        }
+      },
+      "poor_answer_indicators": [
+        "Claims to have never shipped bugs",
+        "Blames others (QA, PM, designer)",
+        "Vague about what they changed",
+        "Only mentions being 'more careful'",
+        "Generic bug, not specific story"
+      ],
+      "note": "Candidates who claim perfect records are either lying or haven't shipped enough code. Honest failure stories with learnings are strong positive signals."
+    },
+    {
+      "id": "TRAIN_BE_001",
+      "category": "BE_SDE2",
+      "type": "scenario_reasoning",
+      "question": "You're building an order service. The PM says: 'When an order is placed, we need to: update inventory, charge payment, send confirmation email, notify warehouse, and update analytics.' They want all of this before showing 'Order Confirmed' to the user. The current response time is 800ms and PM wants it under 500ms. How do you approach this?",
+      "what_this_tests": [
+        "Identifying sync vs async operations",
+        "Understanding user-facing vs background tasks",
+        "Latency optimization thinking",
+        "Pushing back on requirements"
+      ],
+      "good_answer_example": {
+        "response": "First, I'd push back on the requirement that ALL operations complete before confirmation. Let's categorize:\n\nMUST BE SYNC (user must wait):\n- Inventory check/reservation → User needs to know if item is available\n- Payment charge → User needs to know if payment worked\n\nSHOULD BE ASYNC (user doesn't need to wait):\n- Confirmation email → Can arrive 30 seconds later, user doesn't care\n- Warehouse notification → Internal, user never sees this\n- Analytics → Definitely not user-facing\n\nMy approach:\n\n1. SYNC PATH (target: 400ms):\n   - Inventory check: ~50ms (Redis lookup)\n   - Payment charge: ~200-300ms (external API, unavoidable)\n   - Save order to DB: ~50ms\n   - Return success to user\n\n2. ASYNC PATH (Kafka/SQS):\n   - Emit 'OrderCreated' event\n   - Consumers handle: email, warehouse, analytics\n   - If email fails, retry. User already has order ID.\n\n3. CONVERSATION WITH PM:\n   'Hey, we can hit 400ms if email sends after we show confirmation. User gets email within 60 seconds. If we wait for email, we're at 800ms+ and any email service hiccup blocks checkout. Which do you prefer?'\n\nMost PMs choose fast checkout when you frame the trade-off clearly.\n\n4. IF PM INSISTS ON SYNC EMAIL:\n   - Parallel execution: start email send while payment processes\n   - But I'd document the risk: email service outage = checkout outage\n\nThe analytics requirement being sync is a red flag - I'd dig into why they think they need that.",
+        "score": 92,
+        "scoring_rationale": {
+          "categorization": "Correctly identifies what must vs should be sync",
+          "stakeholder_management": "Shows how to have productive PM conversation",
+          "technical_depth": "Understands latency breakdown",
+          "risk_awareness": "Points out coupling risks"
+        }
+      },
+      "poor_answer_indicators": [
+        "Tries to optimize all 5 operations to be faster",
+        "Doesn't question the sync requirement",
+        "No mention of event-driven architecture",
+        "Accepts 500ms target without analyzing if it's achievable",
+        "Doesn't discuss trade-offs with PM"
+      ]
+    },
+    {
+      "id": "TRAIN_BE_002",
+      "category": "BE_SDE2",
+      "type": "debugging_incomplete_info",
+      "question": "It's 2 AM. Alert fires: 'Database connection pool exhausted.' Your Java/Spring app can't serve requests. Database CPU is 5%. What are your first 3 actions, and what's most likely causing this?",
+      "what_this_tests": [
+        "Incident response under pressure",
+        "Understanding connection pool behavior",
+        "Hypothesis formation with limited info"
+      ],
+      "good_answer_example": {
+        "response": "FIRST 3 ACTIONS (in order):\n\n1. CHECK IF IT'S SELF-HEALING (30 seconds):\n   Look at metrics - is pool recovering or stuck at max? If connections are cycling (acquired then released), we might be in a traffic spike that will pass. If stuck at max for minutes, something is holding connections.\n\n2. IDENTIFY THE HOLDER (2 minutes):\n   ```sql\n   SELECT pid, now() - pg_stat_activity.query_start AS duration, query, state\n   FROM pg_stat_activity\n   WHERE (now() - pg_stat_activity.query_start) > interval '30 seconds';\n   ```\n   This shows what's holding connections. Long-running queries? Idle connections? \n\n3. IMMEDIATE MITIGATION:\n   - If long queries: identify and kill them (pg_terminate_backend)\n   - If app is holding: restart app pods (buys time while investigating)\n   - If traffic spike: scale up app instances (more pools)\n\nMOST LIKELY CAUSES (DB CPU at 5% is the key clue):\n\nThe database is NOT working hard. So connections are being held, not used. This suggests:\n\n1. TRANSACTION NOT CLOSED: Code opened transaction, did external call (API, message queue), that call is slow/stuck, connection held waiting.\n\n2. CONNECTION LEAK: Connection acquired but not returned to pool. Usually missing try-finally or broken exception handling.\n\n3. LOCK WAIT: Queries waiting on row locks. They hold connections while waiting. One stuck transaction can cascade.\n\n4. N+1 PROBLEM (less likely at 2AM): Usually causes high DB CPU, but if each query is fast and there's just too many, pool exhausts before CPU rises.\n\nMy money is on #1 - an external service is slow and code is holding DB connection while waiting for it. I've seen this pattern multiple times.",
+        "score": 90,
+        "scoring_rationale": {
+          "immediate_action": "Prioritizes correctly under pressure",
+          "diagnostic_skill": "Uses right tools (pg_stat_activity)",
+          "root_cause_reasoning": "Correctly interprets low DB CPU as clue",
+          "pattern_recognition": "Identifies common culprits from experience"
+        }
+      },
+      "poor_answer_indicators": [
+        "Suggests increasing pool size as first action",
+        "Doesn't notice the low DB CPU",
+        "No SQL diagnostic queries",
+        "Suggests 'check the logs' without specifics",
+        "Doesn't mention transaction leak possibility"
+      ]
+    },
+    {
+      "id": "TRAIN_BE_003",
+      "category": "BE_SDE3",
+      "type": "system_design_trade_offs",
+      "question": "You need to design a rate limiter for an API that handles 100,000 requests/second across 50 servers. Options: A) Each server has local rate limiting, B) Centralized Redis-based rate limiting, C) Hybrid approach. What do you choose for: 1) User-level limits (100 req/min per user), 2) Global API limits (1M req/min total). Explain trade-offs.",
+      "what_this_tests": [
+        "Distributed systems understanding",
+        "Different strategies for different requirements",
+        "Latency vs accuracy trade-offs",
+        "Scale calculations"
+      ],
+      "good_answer_example": {
+        "response": "These two requirements need different solutions because of their accuracy requirements.\n\nUSER-LEVEL LIMITS (100 req/min per user):\n\nRecommendation: OPTION B - Centralized Redis\n\nWhy:\n- User requests hit random servers (load balanced). Local limiting would allow 100 × 50 = 5000 req/min per user if they hit different servers.\n- User limits need accuracy. If limit is 100, user should get close to 100, not 'somewhere between 100 and 5000'.\n- Redis latency (~1ms) is acceptable for user-facing rate limiting.\n\nImplementation:\n- Key: `ratelimit:user:{userId}:minute:{minuteTimestamp}`\n- Use INCR + EXPIRE with sliding window or token bucket in Lua script\n- At 100K req/sec, that's ~100K Redis ops/sec. Single Redis can handle this, but I'd use Redis Cluster for redundancy.\n\nGLOBAL API LIMITS (1M req/min total):\n\nRecommendation: OPTION A - Local limiting with coordination\n\nWhy:\n- 1M/min ÷ 50 servers = 20K/min per server = 333/sec per server\n- Global limit can tolerate ~10-20% inaccuracy. 1M vs 1.1M isn't user-visible.\n- Adding Redis hop for EVERY request at 100K/sec adds latency and creates Redis as SPOF.\n\nImplementation:\n- Each server tracks local count\n- Periodic sync (every 5 seconds) to get global view\n- If approaching limit, servers coordinate to reduce local limits\n- Accept that we might overshoot by ~5% during traffic spikes\n\nWHY NOT HYBRID FOR BOTH?\n\nI'd actually use hybrid only if user-level saw hot users (users making 10K+ req/sec). Then:\n- First-pass local check (cheap)\n- Redis check only if local passes (reduces Redis load)\n\nFor normal user behavior (< 10 req/sec per user), Redis-only is simpler and accurate enough.\n\nTRADE-OFF SUMMARY:\n| Requirement | Priority | Solution | Why |\n|-------------|----------|----------|-----|\n| User limits | Accuracy > Latency | Redis | Users notice unfair limits |\n| Global limits | Latency > Accuracy | Local | Small overshoot acceptable |",
+        "score": 94,
+        "scoring_rationale": {
+          "differentiated_thinking": "Correctly uses different solutions for different requirements",
+          "math": "Does the scale calculations",
+          "trade_off_clarity": "Explicit about accuracy vs latency trade-off",
+          "practical": "Acknowledges acceptable imprecision"
+        }
+      },
+      "poor_answer_indicators": [
+        "Uses same solution for both requirements",
+        "Doesn't calculate the scale implications",
+        "Says Redis for everything without considering latency",
+        "Says local for everything without considering accuracy",
+        "No mention of Redis becoming SPOF"
+      ]
+    },
+    {
+      "id": "TRAIN_BE_004",
+      "category": "BE_SDE3",
+      "type": "failure_learning",
+      "question": "Describe a production incident you caused or were responsible for. What was the blast radius, how did you respond, and what systemic changes resulted?",
+      "what_this_tests": [
+        "Incident response experience",
+        "Accountability and ownership",
+        "Systemic thinking vs blame",
+        "Communication during crisis"
+      ],
+      "good_answer_example": {
+        "response": "I caused a 47-minute outage of our payment processing system affecting ~$200K in potential orders.\n\nWHAT HAPPENED:\nI was optimizing a database query that was slow. The query had a WHERE clause on a non-indexed column. I added an index. What I didn't realize: adding an index on a 500GB table locks the table in our MySQL version. Payments couldn't write to the orders table.\n\nBLAST RADIUS:\n- Payment service: 100% failure rate\n- Order creation: blocked\n- Downstream: inventory reservations expiring, customer support flooded\n- Revenue impact: ~4,000 failed checkout attempts\n\nMY RESPONSE:\n\nMinute 0-5: Alert fired. I realized it was my change. Immediate thought: 'Can I kill the index creation?' Checked - it was 60% done. Killing it would still require table rebuild. Bad options either way.\n\nMinute 5-10: Communicated to incident channel: 'This is my change. Index creation is locking payments table. ETA 20-30 min for completion. I don't recommend killing it - recovery time similar.'\n\nMinute 10-45: Monitored progress. Kept stakeholders updated every 10 minutes. Prepared rollback plan if index creation failed.\n\nMinute 47: Index completed. Payments recovered immediately.\n\nPOST-INCIDENT:\n\n1. Immediate: I wrote the incident report. No blame deflection - I explicitly stated I should have known better.\n\n2. Process changes:\n   - All DDL changes now require DBA review\n   - Added runbook: 'How to safely add indexes to large tables' (pt-online-schema-change)\n   - Schema changes can only deploy during low-traffic windows\n\n3. Technical changes:\n   - Upgraded to MySQL 8 which has instant DDL for many operations\n   - Added read replica that payments can fail over to during maintenance\n\n4. Team learning:\n   - Shared at team meeting without being asked\n   - Junior devs learned from my mistake instead of making it themselves\n\nThe hardest part was the first 5 minutes - deciding between 'hide and hope' vs 'own it publicly.' Owning it was obviously right but emotionally difficult.",
+        "score": 95,
+        "scoring_rationale": {
+          "specificity": "Concrete numbers and timeline",
+          "accountability": "No blame deflection",
+          "communication": "Showed incident communication skills",
+          "systemic_fixes": "Multiple layers of prevention",
+          "vulnerability": "Honest about emotional difficulty"
+        }
+      },
+      "poor_answer_indicators": [
+        "Vague about what happened",
+        "Blames tooling, process, or others",
+        "Only personal learnings, no systemic changes",
+        "Claims to have never caused incidents",
+        "Defensive tone about the incident"
+      ]
+    },
+    {
+      "id": "TRAIN_BE_005",
+      "category": "BE_SDE2",
+      "type": "prioritization_reasoning",
+      "question": "Your team has 4 weeks until a major product launch. You discover: 1) A race condition that causes duplicate orders ~0.1% of the time, 2) API response times are 2x slower than target, 3) No monitoring/alerting exists for the new features, 4) Test coverage is at 40%. What order do you address these, and what do you explicitly SKIP?",
+      "what_this_tests": [
+        "Prioritization under deadline pressure",
+        "Risk assessment ability",
+        "Understanding of launch criticality",
+        "Ability to make hard trade-offs"
+      ],
+      "good_answer_example": {
+        "response": "Let me assess each by IMPACT × LIKELIHOOD × FIXABILITY:\n\nMY PRIORITIZATION:\n\n1. MONITORING/ALERTING (Week 1) - DO FIRST\n   Why: Without monitoring, we won't know if we're failing post-launch. The other issues are things we KNOW about. What about the things we DON'T know? We need eyes on the system.\n   Effort: 3-5 days for critical path alerting\n   Risk if skipped: Flying blind after launch\n\n2. DUPLICATE ORDERS BUG (Week 1-2) - MUST FIX\n   Why: 0.1% sounds small but at launch scale:\n   - 10,000 orders/day = 10 duplicate orders\n   - Each duplicate = angry customer + manual refund + potential fraud\n   - Financial and trust impact is high\n   Effort: Probably 2-3 days once we identify the race condition\n   Risk if skipped: Customer complaints, revenue leakage, fraud potential\n\n3. API RESPONSE TIMES (Week 2-3) - PARTIALLY ADDRESS\n   Why: 2x slower than target matters, but 'target' might be aspirational. Questions:\n   - What IS the current response time? 200ms vs 400ms? Or 1s vs 2s?\n   - Is it causing timeouts or just slow?\n   I'd spend 1 week on quick wins (caching, obvious N+1 queries) but not deep optimization.\n   Risk if skipped: Poor user experience, potentially higher drop-off\n\n4. TEST COVERAGE (Week 3-4) - SKIP FOR NOW\n   Why: 40% coverage on NEW code vs existing code matters. If the launch features have 40% coverage, that's concerning. If it's overall codebase, less urgent.\n   What I'd do instead: Write tests for the CRITICAL PATHS only - checkout, payment, order creation. Not comprehensive coverage.\n   Risk if skipped: Bugs in edge cases, harder refactoring later\n\nWHAT I EXPLICITLY SKIP:\n- Increasing test coverage beyond critical paths\n- Performance optimization beyond quick wins\n- Any refactoring or 'cleanup' work\n- New feature requests that come up\n\nCOMMUNICATION:\nI'd present this prioritization to the team lead/PM with: 'Here's my assessment. The order bug and monitoring are non-negotiable. Performance I can partially address. Test coverage I recommend deferring. Do you see risks I'm missing?'",
+        "score": 92,
+        "scoring_rationale": {
+          "framework": "Uses clear assessment criteria",
+          "monitoring_priority": "Correctly identifies observability as prerequisite",
+          "quantitative_thinking": "Calculates real impact of 0.1%",
+          "stakeholder_communication": "Shows how to align with leadership",
+          "explicit_skipping": "Clearly states what won't be done"
+        }
+      },
+      "poor_answer_indicators": [
+        "Says 'all are important' without prioritizing",
+        "Puts test coverage first",
+        "Doesn't mention monitoring",
+        "No calculation of 0.1% impact",
+        "Doesn't explicitly state what to skip"
+      ]
+    },
+    {
+      "id": "TRAIN_FE_005",
+      "category": "FE_SDE3",
+      "type": "ambiguous_requirements",
+      "question": "Product manager says: 'We need the dashboard to load faster. Users are complaining.' No metrics provided. No budget defined. How do you approach this?",
+      "what_this_tests": [
+        "Clarifying vague requirements",
+        "Metrics-driven thinking",
+        "Stakeholder management",
+        "Avoiding premature optimization"
+      ],
+      "good_answer_example": {
+        "response": "This request is too vague to act on. Before writing any code, I need to turn 'faster' into a measurable target.\n\nQUESTIONS I'D ASK:\n\n1. 'What does \"load\" mean to users?'\n   - First paint? Interactive? Data fully loaded?\n   - 'Faster' for first paint vs full data load require different solutions\n\n2. 'Do we have current metrics?'\n   - What's the p50/p95 load time today?\n   - If we don't know current state, step 1 is measuring, not fixing\n\n3. 'What's the target?'\n   - 'Faster' isn't a target. 'Under 2 seconds' is.\n   - What would make users stop complaining?\n\n4. 'Which users are complaining?'\n   - Power users on fast connections? Mobile users in low-bandwidth regions?\n   - Are complaints from 5 people or 500?\n\n5. 'What's the budget (time/resources)?'\n   - Quick wins in 1 week vs deep optimization over 2 months\n\nIF PM CAN'T ANSWER:\n\nI'd propose: 'Let me spend 2 days gathering data. I'll instrument the dashboard with RUM metrics, identify the actual bottlenecks, and come back with specific problems and solutions ranked by effort vs impact.'\n\nWHAT I WOULDN'T DO:\n- Immediately start optimizing based on gut feel\n- Add caching everywhere 'just in case'\n- Assume I know what 'slow' means\n- Commit to a timeline without understanding scope\n\nPossible quick investigation:\n1. Run Lighthouse/WebPageTest on current dashboard\n2. Check if we have any RUM data already\n3. Look at API response times in our monitoring\n4. Check bundle size trends over last 6 months\n\nOften 'users are complaining' means 3 users complained and PM is pattern-matching. Or it means real performance regression. The data tells us which.",
+        "score": 90,
+        "scoring_rationale": {
+          "clarification_driven": "Asks right questions before acting",
+          "metrics_focus": "Understands you can't improve what you don't measure",
+          "stakeholder_pushback": "Appropriately challenges vague requirements",
+          "proposal_driven": "Offers concrete next steps vs just asking questions"
+        }
+      },
+      "poor_answer_indicators": [
+        "Immediately suggests technical solutions",
+        "Doesn't ask clarifying questions",
+        "Accepts 'faster' as a valid target",
+        "No mention of measuring current state",
+        "Assumes they know what 'slow' means"
+      ]
+    },
+    {
+      "id": "TRAIN_BE_006",
+      "category": "BE_SDE3",
+      "type": "architecture_decision",
+      "question": "Your e-commerce system has Orders, Inventory, and Payments as separate microservices. A bug caused 50 orders to be charged but inventory was never decremented. How would you prevent this in the future? Discuss at least 2 different approaches with their trade-offs.",
+      "what_this_tests": [
+        "Distributed transaction understanding",
+        "Pattern knowledge (saga, outbox, etc.)",
+        "Trade-off analysis",
+        "Real-world problem solving"
+      ],
+      "good_answer_example": {
+        "response": "This is a classic distributed transaction problem. The bug happened because we don't have atomicity across services. Let me discuss approaches:\n\nAPPROACH 1: SAGA PATTERN WITH COMPENSATION\n\nHow it works:\n1. Order created (pending state)\n2. Inventory reserved (can fail → cancel order)\n3. Payment charged (can fail → release inventory, cancel order)\n4. Order confirmed\n\nIf step 3 succeeds but step 2 had silently failed, compensation kicks in:\n- Detect inconsistency (inventory not decremented)\n- Trigger compensation (refund payment)\n- Mark order as failed with reason\n\nPros:\n- Services stay decoupled\n- Each service owns its data\n- Works with eventual consistency\n\nCons:\n- Compensation logic is complex\n- Temporary inconsistency exists\n- Need to handle compensation failures (what if refund fails?)\n\nAPPROACH 2: TRANSACTIONAL OUTBOX PATTERN\n\nHow it works:\n1. Order service writes order AND outbox event in SAME database transaction\n2. Separate process reads outbox, publishes events\n3. Inventory and Payment consume events\n4. Each maintains their own outbox for their downstream events\n\nPros:\n- Guarantees event is published if order is saved\n- No distributed transaction needed\n- At-least-once delivery guaranteed\n\nCons:\n- More infrastructure (outbox reader/publisher)\n- Need idempotent consumers (events may deliver twice)\n- Latency added by polling outbox\n\nAPPROACH 3: TWO-PHASE COMMIT (NOT RECOMMENDED BUT WORTH DISCUSSING)\n\nHow it works:\n- Coordinator asks all services to prepare\n- If all say yes, coordinator tells all to commit\n- If any says no, all rollback\n\nPros:\n- Strong consistency\n- Familiar ACID semantics\n\nCons:\n- Requires all services to support 2PC\n- Coordinator is SPOF\n- Locks held during prepare phase\n- Doesn't scale well\n- Most message brokers don't support it\n\nMY RECOMMENDATION:\n\nFor e-commerce specifically: APPROACH 1 (Saga) with APPROACH 2 (Outbox) for reliable event delivery.\n\nReasoning:\n- Inventory reservation is reversible (release stock)\n- Payment is reversible (refund)\n- Temporary inconsistency is acceptable (order in 'pending' state)\n- Strong consistency would add unacceptable latency to checkout\n\nBut for the specific bug (payment succeeded, inventory not decremented):\n\nThe root cause is likely:\n1. Inventory service crashed after receiving event but before processing\n2. Event was not retried (no durability)\n3. No reconciliation process caught the mismatch\n\nImmediate fixes:\n- Ensure events are persisted (Kafka, not in-memory queue)\n- Idempotent inventory consumer with retry\n- Daily reconciliation job: orders with payment but no inventory decrement",
+        "score": 94,
+        "scoring_rationale": {
+          "multiple_approaches": "Discusses 3 approaches as requested",
+          "trade_off_depth": "Clear pros/cons for each",
+          "recommendation": "Makes a clear recommendation with reasoning",
+          "root_cause": "Also addresses the specific bug, not just future prevention",
+          "practical": "Includes immediate tactical fixes"
+        }
+      },
+      "poor_answer_indicators": [
+        "Only discusses one approach",
+        "Suggests 2PC for microservices",
+        "No trade-off discussion",
+        "Doesn't address the specific bug",
+        "Theoretical answer without practical recommendation"
+      ]
+    },
+    {
+      "id": "TRAIN_FE_006",
+      "category": "FE_SDE2",
+      "type": "code_review_scenario",
+      "question": "You're reviewing a junior developer's PR. The code works and passes tests, but you see: 5 useEffects in one component, inline styles everywhere, a 400-line component, and API calls directly in components (no service layer). The PR is already approved by one other reviewer. What do you do?",
+      "what_this_tests": [
+        "Code review pragmatism",
+        "Mentorship approach",
+        "Balancing quality vs velocity",
+        "Communication skills"
+      ],
+      "good_answer_example": {
+        "response": "Context matters here. Let me think through this:\n\nQUESTIONS I'D ASK MYSELF:\n1. Is this a critical path (checkout, payment) or a low-traffic admin page?\n2. How close is the deadline?\n3. Is this a pattern the junior will repeat?\n4. What's the team's established conventions?\n\nMY APPROACH:\n\nI WOULD NOT block the PR entirely. Here's why:\n- Another reviewer approved (maybe they discussed trade-offs I don't know)\n- Code works and tests pass\n- Blocking creates friction and may demoralize junior\n- Refactoring can happen later\n\nI WOULD leave comments with different severity levels:\n\n**MUST ADDRESS (blocking):**\n- None of these are blocking. Working code > perfect code for a first PR.\n\n**SHOULD ADDRESS (request changes but approvable):**\n- API calls in components: 'This works, but let's extract to a service. It'll make testing easier and this component reusable. Happy to pair on this if you want.'\n\n**CONSIDER FOR NEXT TIME (comment only, approve):**\n- 400-line component: 'This is getting long. For your next PR, let's chat about when to split components. No change needed here.'\n- 5 useEffects: 'This works but consider: could some of these be combined? Or extracted to custom hooks? Food for thought.'\n- Inline styles: 'Our team usually uses [styled-components/tailwind/CSS modules]. Not blocking, but let's be consistent in future PRs.'\n\n**ACTUAL APPROVAL COMMENT:**\n'Approving! Nice work getting this feature done. Left some comments for discussion - nothing blocking but would love to chat about some patterns that might help as codebase grows. Happy to pair on extracting that API layer if you want.'\n\nWHY THIS APPROACH:\n1. Junior ships their first feature (confidence boost)\n2. They learn without feeling criticized\n3. I've planted seeds for improvement\n4. We can refactor later with the junior (learning opportunity)\n\nWHAT I WOULDN'T DO:\n- Request changes on all 4 issues (death by code review)\n- Re-approve silently without comments (missed learning opportunity)\n- Rewrite it myself (junior learns nothing)\n- Have architecture discussion in PR comments (take it offline)",
+        "score": 90,
+        "scoring_rationale": {
+          "pragmatism": "Balances quality with shipping",
+          "mentorship": "Constructive approach to junior feedback",
+          "communication": "Shows how to write helpful review comments",
+          "contextual": "Asks the right context questions first"
+        }
+      },
+      "poor_answer_indicators": [
+        "Blocks PR on all issues",
+        "Rewrites the code themselves",
+        "Approves silently without feedback",
+        "Uses condescending language",
+        "Treats all issues as equally critical"
+      ]
+    }
+  ],
+  "evaluation_prompt_templates": {
+    "reasoning_evaluation": {
+      "system_prompt": "You are evaluating a candidate's response to a technical scenario question. Focus on REASONING QUALITY over correctness. There is no single right answer - evaluate the thought process.\n\nKey criteria:\n1. Did they identify the RIGHT tradeoffs?\n2. Did they show PRACTICAL experience (not just textbook knowledge)?\n3. Did they PRIORITIZE sensibly?\n4. Did they acknowledge UNCERTAINTY where appropriate?\n5. Did they explain their REASONING, not just their conclusion?\n\nRed flags for AI-generated responses:\n- Perfect structure but shallow depth\n- Covers everything but prioritizes nothing\n- Uses phrases like 'it depends' without specifying on what\n- Generic best practices without context-specific application\n- No mention of personal experience or opinion",
+      "evaluation_format": "{\n  \"reasoning_score\": 0-40,\n  \"practicality_score\": 0-25,\n  \"trade_off_analysis\": 0-20,\n  \"communication_clarity\": 0-15,\n  \"ai_detection_flags\": [],\n  \"ai_confidence\": 0-100,\n  \"total_score\": 0-100,\n  \"strengths\": [],\n  \"weaknesses\": [],\n  \"follow_up_questions\": [],\n  \"recommendation\": \"STRONG_PASS | PASS | BORDERLINE | FAIL\"\n}"
+    },
+    "failure_story_evaluation": {
+      "system_prompt": "You are evaluating a candidate's description of a past failure or incident. This is a BEHAVIORAL question testing accountability and learning ability.\n\nKey criteria:\n1. SPECIFICITY: Is the failure concrete and specific, or vague?\n2. ACCOUNTABILITY: Do they own it or blame others?\n3. ROOT CAUSE: Do they understand WHY it happened?\n4. SYSTEMIC FIXES: Did they change process, not just personal behavior?\n5. HONESTY: Does it feel like a real story?\n\nRed flags:\n- 'I've never really had any major failures' (inexperienced or dishonest)\n- Blaming QA, PM, tools, or 'lack of time'\n- Vague lessons like 'I learned to be more careful'\n- Story sounds too perfect or rehearsed\n- No emotion or difficulty mentioned (real failures hurt)",
+      "evaluation_format": "{\n  \"specificity_score\": 0-25,\n  \"accountability_score\": 0-25,\n  \"root_cause_analysis\": 0-25,\n  \"systemic_improvements\": 0-25,\n  \"authenticity_assessment\": \"GENUINE | LIKELY_GENUINE | POSSIBLY_FABRICATED | LIKELY_FABRICATED\",\n  \"total_score\": 0-100,\n  \"key_observations\": [],\n  \"recommendation\": \"STRONG_PASS | PASS | BORDERLINE | FAIL\"\n}"
+    }
+  },
+  "question_generation_prompts": {
+    "scenario_variation": {
+      "instruction": "Generate a variation of this question by changing the specific numbers, technology stack, or context while preserving the core reasoning challenge.\n\nOriginal: {original_question}\n\nRequirements for variation:\n1. Change specific numbers (team size, time, scale metrics)\n2. Optionally swap technology (React→Vue, Kafka→RabbitMQ)\n3. Keep the same REASONING CHALLENGE\n4. Ensure the new scenario is realistic\n5. Don't make it easier or harder - maintain difficulty\n\nOutput format:\n{\n  \"varied_question\": \"...\",\n  \"changes_made\": [\"...\"],\n  \"reasoning_challenge_preserved\": true/false\n}"
+    },
+    "follow_up_generation": {
+      "instruction": "Generate a follow-up probe question based on the candidate's response. The follow-up should:\n1. Test if they really understand their answer or just recited it\n2. Challenge their assumption\n3. Ask about edge cases they didn't mention\n4. Request prioritization if they didn't provide it\n\nCandidate's response: {response}\n\nGenerate 2-3 follow-up questions ranked by how revealing they would be."
+    }
+  },
+  "anti_ai_detection_patterns": {
+    "high_confidence_ai_indicators": [
+      "Response starts with 'Great question!'",
+      "Uses 'It's worth noting' or 'It's important to note'",
+      "Uses 'delve' or 'delve into'",
+      "Perfect parallel structure in all bullet points",
+      "Covers every possible angle without prioritizing",
+      "Uses 'Furthermore' or 'Moreover' frequently",
+      "Ends with 'In conclusion' or 'To summarize'",
+      "No personal pronouns ('I would', 'In my experience')",
+      "No uncertainty expressions ('I think', 'probably', 'might')",
+      "Every trade-off has exactly balanced pros and cons"
+    ],
+    "medium_confidence_ai_indicators": [
+      "Response is perfectly structured with headers",
+      "Mentions all technologies but goes deep on none",
+      "Uses 'best practices' without specifying which",
+      "No specific numbers or estimates",
+      "Doesn't ask clarifying questions when scenario is ambiguous",
+      "Doesn't express personal preference or opinion",
+      "All statements are hedged ('typically', 'generally', 'often')"
+    ],
+    "human_authenticity_indicators": [
+      "Uses 'I' and shares personal experience",
+      "Admits uncertainty ('I'm not sure, but...')",
+      "Prioritizes clearly ('I would focus on X first because...')",
+      "Has strong opinions ('I really don't like...')",
+      "Mentions specific failures or mistakes",
+      "Asks clarifying questions",
+      "Response has some imperfect structure",
+      "Uses casual language or contractions",
+      "References specific tools/libraries by name from experience"
+    ]
+  }
+}

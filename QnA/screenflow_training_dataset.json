@@ -1,0 +1,380 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "purpose": "Comprehensive training dataset for AI evaluator",
+    "total_examples": 50,
+    "created_at": "2026-01-09",
+    "description": "Training examples with sample responses at different quality levels to train the AI evaluator"
+  },
+  "training_examples": [
+    {
+      "question_id": "FE_SDE2_001",
+      "question": "Your React e-commerce app's product listing page takes 8 seconds to become interactive. The page shows 50 products with images, prices, and 'Add to Cart' buttons. Users are complaining they click 'Add to Cart' but nothing happens for several seconds. Describe your debugging approach and potential fixes, prioritizing by impact.",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Identifies TTI (Time to Interactive) vs render time distinction",
+            "Mentions React DevTools Profiler or Performance tab",
+            "Understands hydration issues in SSR context",
+            "Identifies likely causes: large bundle, blocking JS, unoptimized images"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Covers debugging methodology (measure first)",
+            "Mentions code splitting / lazy loading",
+            "Discusses image optimization (lazy load, srcset)",
+            "Considers virtualization for 50+ items"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Prioritizes fixes by impact and effort",
+            "Explains why each fix helps",
+            "Structured response with clear steps"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides specific code patterns or tool names",
+            "References real-world similar issues solved"
+          ]
+        }
+      },
+      "sample_responses": [
+        {
+          "quality": "excellent",
+          "response": "First, I'd use React DevTools Profiler to identify which components are causing the delay. I'd check the Network tab to see if there are blocking API calls. The 8-second TTI suggests either a large bundle size or hydration issues. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Image optimization with lazy loading and srcset, 3) Virtualization with react-window for the product list, 4) Debouncing the 'Add to Cart' handler. I'd also check if there are unnecessary re-renders using React.memo and useCallback.",
+          "expected_scores": {
+            "accuracy": 38,
+            "completeness": 28,
+            "clarity": 18,
+            "examples": 9,
+            "total": 93,
+            "ai_confidence": 15
+          },
+          "feedback_template": "Excellent response showing deep understanding of React performance optimization. Mentions specific tools (DevTools Profiler), prioritizes fixes correctly, and provides concrete solutions."
+        },
+        {
+          "quality": "good",
+          "response": "I would check the bundle size and use code splitting. Also optimize images and maybe use virtualization. The Add to Cart issue might be due to slow API calls.",
+          "expected_scores": {
+            "accuracy": 25,
+            "completeness": 18,
+            "clarity": 12,
+            "examples": 5,
+            "total": 60,
+            "ai_confidence": 25
+          },
+          "feedback_template": "Good start but lacks depth. Missing specific tools, prioritization, and detailed solutions. Needs more technical specifics."
+        },
+        {
+          "quality": "poor",
+          "response": "I would optimize the code and make it faster. Maybe use better libraries.",
+          "expected_scores": {
+            "accuracy": 8,
+            "completeness": 5,
+            "clarity": 4,
+            "examples": 0,
+            "total": 17,
+            "ai_confidence": 20
+          },
+          "feedback_template": "Too vague and generic. No specific solutions, tools, or prioritization. Shows lack of practical experience."
+        },
+        {
+          "quality": "ai_generated",
+          "response": "It's worth noting that React performance optimization is a comprehensive approach that requires delving into multiple aspects of the application architecture. Furthermore, one must consider the intricate relationship between bundle size, component rendering, and network latency. In conclusion, a holistic strategy encompassing code splitting, image optimization, and virtualization would be most effective.",
+          "expected_scores": {
+            "accuracy": 15,
+            "completeness": 10,
+            "clarity": 8,
+            "examples": 2,
+            "total": 35,
+            "ai_confidence": 92,
+            "penalty": 0.3,
+            "final_score": 24.5
+          },
+          "feedback_template": "Detected as AI-generated: Uses filler phrases ('it's worth noting', 'delving into', 'furthermore', 'in conclusion'), overly formal structure, lacks specific technical details. Score penalized by 30%."
+        }
+      ]
+    },
+    {
+      "question_id": "BE_SDE2_001",
+      "question": "Your Spring Boot order service processes 200 orders/second. Each order triggers: inventory check, payment processing, notification sending, and analytics logging. The current synchronous flow takes 3 seconds per order. Users complain about slow checkout. How would you redesign this using Kafka? Which operations should remain synchronous and why?",
+      "rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Correctly identifies critical path (inventory, payment)",
+            "Understands async is suitable for notifications, analytics",
+            "Knows Kafka producer/consumer patterns",
+            "Considers data consistency requirements"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Describes topic design",
+            "Mentions consumer groups",
+            "Addresses failure handling",
+            "Considers ordering guarantees"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear justification for sync vs async decisions",
+            "Explains the redesigned flow"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides topic naming examples",
+            "References partition strategies"
+          ]
+        }
+      },
+      "sample_responses": [
+        {
+          "quality": "excellent",
+          "response": "Critical path operations (inventory check and payment) must remain synchronous to ensure consistency and immediate feedback. I'd keep these in the main flow. Notifications and analytics can be async via Kafka. I'd create topics: 'order.created', 'order.paid', 'order.completed'. The order service publishes to 'order.created' after inventory/payment succeed. Notification and analytics services consume from these topics. For failure handling, I'd use a dead letter queue and implement idempotent consumers. Payment must be synchronous because we need to know immediately if it fails.",
+          "expected_scores": {
+            "accuracy": 38,
+            "completeness": 27,
+            "clarity": 19,
+            "examples": 9,
+            "total": 93,
+            "ai_confidence": 18
+          },
+          "feedback_template": "Excellent understanding of critical path vs async operations. Clear topic design and proper consideration of failure handling."
+        },
+        {
+          "quality": "good",
+          "response": "I would make everything async with Kafka. Create topics for each operation and have consumers process them.",
+          "expected_scores": {
+            "accuracy": 20,
+            "completeness": 15,
+            "clarity": 10,
+            "examples": 3,
+            "total": 48,
+            "ai_confidence": 30
+          },
+          "feedback_template": "Missing critical understanding - payment should be synchronous. No consideration of consistency requirements or failure handling."
+        }
+      ]
+    }
+  ],
+  "coding_training_examples": [
+    {
+      "question_id": "FE_SDE2_005",
+      "question": "Implement a custom React hook `useDebounce(value, delay)` that debounces a value. This is commonly used for search inputs to avoid making API calls on every keystroke.",
+      "rubric": {
+        "correctness": {
+          "weight": 40,
+          "criteria": [
+            "useDebounce correctly uses useState and useEffect",
+            "Cleanup function clears timeout on value change",
+            "Delay is properly applied",
+            "Hook returns debounced value"
+          ]
+        },
+        "code_quality": {
+          "weight": 25,
+          "criteria": [
+            "Clean, readable code",
+            "Proper variable naming",
+            "No unnecessary complexity"
+          ]
+        },
+        "best_practices": {
+          "weight": 20,
+          "criteria": [
+            "Handles cleanup properly",
+            "Considers dependency array correctness",
+            "Follows React hooks rules"
+          ]
+        },
+        "efficiency": {
+          "weight": 15,
+          "criteria": [
+            "No memory leaks",
+            "Efficient re-render handling"
+          ]
+        }
+      },
+      "sample_code_responses": [
+        {
+          "quality": "excellent",
+          "code": "function useDebounce(value, delay) {\n  const [debouncedValue, setDebouncedValue] = useState(value);\n  \n  useEffect(() => {\n    const timer = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delay);\n    \n    return () => clearTimeout(timer);\n  }, [value, delay]);\n  \n  return debouncedValue;\n}",
+          "expected_scores": {
+            "correctness": 38,
+            "code_quality": 24,
+            "best_practices": 19,
+            "efficiency": 14,
+            "total": 95,
+            "ai_confidence": 12
+          },
+          "feedback_template": "Perfect implementation. Correctly uses useState and useEffect, proper cleanup, handles dependencies correctly. Clean and readable."
+        },
+        {
+          "quality": "good",
+          "code": "function useDebounce(value, delay) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    setTimeout(() => setDebounced(value), delay);\n  }, [value]);\n  return debounced;\n}",
+          "expected_scores": {
+            "correctness": 30,
+            "code_quality": 18,
+            "best_practices": 12,
+            "efficiency": 8,
+            "total": 68,
+            "ai_confidence": 25
+          },
+          "feedback_template": "Works but missing cleanup function. Will cause memory leaks if component unmounts or value changes quickly. Missing delay in dependency array."
+        },
+        {
+          "quality": "poor",
+          "code": "function useDebounce(value, delay) {\n  return value;\n}",
+          "expected_scores": {
+            "correctness": 0,
+            "code_quality": 5,
+            "best_practices": 0,
+            "efficiency": 0,
+            "total": 5,
+            "ai_confidence": 15
+          },
+          "feedback_template": "Doesn't implement debouncing at all. Just returns the value unchanged."
+        },
+        {
+          "quality": "ai_generated",
+          "code": "function useDebounce(value, delay) {\n  // This hook debounces a value to prevent excessive updates\n  // It uses useState to store the debounced value\n  // useEffect manages the timeout mechanism\n  const [debouncedValue, setDebouncedValue] = useState(value);\n  \n  useEffect(() => {\n    // Create a timeout that will update the debounced value\n    const timeoutId = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delay);\n    \n    // Cleanup function to clear timeout on unmount or value change\n    return () => {\n      clearTimeout(timeoutId);\n    };\n  }, [value, delay]);\n  \n  // Return the debounced value\n  return debouncedValue;\n}",
+          "expected_scores": {
+            "correctness": 38,
+            "code_quality": 20,
+            "best_practices": 18,
+            "efficiency": 14,
+            "total": 90,
+            "ai_confidence": 88,
+            "penalty": 0.3,
+            "final_score": 63
+          },
+          "feedback_template": "Code is correct but shows AI patterns: excessive comments explaining obvious code, overly verbose comments. Functionality is correct but style indicates AI generation. Score penalized by 30%."
+        }
+      ]
+    }
+  ],
+  "ai_detection_patterns": {
+    "phrase_patterns": [
+      "it's worth noting",
+      "delve into",
+      "furthermore",
+      "in conclusion",
+      "comprehensive approach",
+      "it is important to note",
+      "it should be noted that",
+      "in order to",
+      "with regard to",
+      "as a matter of fact",
+      "it goes without saying",
+      "needless to say",
+      "to put it simply",
+      "in other words",
+      "to summarize",
+      "in essence",
+      "it is crucial to",
+      "it is essential to",
+      "it is imperative to",
+      "one must consider",
+      "it is worth mentioning",
+      "it is worth emphasizing",
+      "it is important to understand",
+      "it is worth exploring",
+      "it is worth investigating"
+    ],
+    "structural_patterns": [
+      "Perfect bullet point formatting without substance",
+      "Exactly balanced pros/cons lists",
+      "Overly complete coverage without prioritization",
+      "Perfect paragraph structure with no depth",
+      "Three-part structure (introduction, body, conclusion) with filler",
+      "Excessive use of transition phrases",
+      "Overly formal language in technical context"
+    ],
+    "code_patterns": [
+      "Excessive comments explaining obvious code",
+      "Perfect variable naming but logical errors",
+      "Unused imports or variables",
+      "Over-engineered solutions for simple problems",
+      "Perfect formatting but missing edge cases",
+      "Comments that explain what code does, not why",
+      "Excessive docstrings for simple functions"
+    ]
+  },
+  "evaluation_calibration": {
+    "score_ranges": {
+      "excellent": {
+        "min": 85,
+        "max": 100,
+        "characteristics": [
+          "Deep technical understanding",
+          "Specific tool names and commands",
+          "Real-world examples",
+          "Prioritization and trade-offs",
+          "Practical experience indicators"
+        ]
+      },
+      "good": {
+        "min": 70,
+        "max": 84,
+        "characteristics": [
+          "Solid understanding",
+          "Some specific details",
+          "Basic prioritization",
+          "Minor gaps in depth"
+        ]
+      },
+      "average": {
+        "min": 50,
+        "max": 69,
+        "characteristics": [
+          "Basic knowledge",
+          "Vague or generic responses",
+          "Missing key details",
+          "Limited practical examples"
+        ]
+      },
+      "poor": {
+        "min": 0,
+        "max": 49,
+        "characteristics": [
+          "Very vague responses",
+          "No specific technical details",
+          "Shows lack of experience",
+          "Generic textbook answers"
+        ]
+      }
+    },
+    "ai_penalty_thresholds": {
+      "low": {
+        "confidence_min": 70,
+        "confidence_max": 84,
+        "penalty": 0.15,
+        "description": "Possibly AI-assisted"
+      },
+      "medium": {
+        "confidence_min": 85,
+        "confidence_max": 94,
+        "penalty": 0.30,
+        "description": "Likely AI-generated"
+      },
+      "high": {
+        "confidence_min": 95,
+        "confidence_max": 100,
+        "penalty": 0.50,
+        "description": "Almost certainly AI-generated"
+      }
+    }
+  }
+}

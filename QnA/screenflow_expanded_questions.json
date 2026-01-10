@@ -1,0 +1,367 @@
+{
+  "metadata": {
+    "version": "2.0",
+    "purpose": "Expanded question bank for robust training - 30 additional questions",
+    "total_new_questions": 30,
+    "distribution": {
+      "FE_SDE2": 8,
+      "FE_SDE3": 7,
+      "BE_SDE2": 8,
+      "BE_SDE3": 7
+    }
+  },
+  "new_questions": [
+    {
+      "id": "FE_SDE2_009",
+      "category": "FE_SDE2",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "time_limit_seconds": 300,
+      "points": 10,
+      "question": "Your React app uses Context API for theme management. You notice that changing the theme causes ALL components to re-render, even those that don't use the theme. The app has 200+ components. How would you optimize this? Explain your approach and trade-offs.",
+      "evaluation_rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands Context re-render behavior",
+            "Knows about Context splitting strategies",
+            "Aware of useMemo/useCallback for context values",
+            "Understands when to use Context vs props"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Proposes splitting theme context",
+            "Mentions memoization of context value",
+            "Considers component composition patterns",
+            "Addresses performance vs simplicity trade-off"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear explanation of the problem",
+            "Justifies chosen solution",
+            "Explains trade-offs"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Provides code pattern example",
+            "References React patterns"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "Context splitting", "useMemo", "context value memoization",
+        "React.memo", "component composition", "prop drilling",
+        "multiple contexts", "theme provider optimization"
+      ],
+      "red_flags": [
+        "Suggests removing Context entirely without justification",
+        "Doesn't understand why re-renders happen",
+        "No mention of memoization"
+      ]
+    },
+    {
+      "id": "FE_SDE2_010",
+      "category": "FE_SDE2",
+      "type": "mcq",
+      "difficulty": "medium",
+      "time_limit_seconds": 60,
+      "points": 5,
+      "question": "You're implementing infinite scroll. Which approach is MOST performant for a list that could grow to 10,000+ items?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Render all items and use CSS overflow for scrolling",
+          "is_correct": false,
+          "feedback": "Rendering 10,000+ DOM nodes will cause severe performance issues"
+        },
+        {
+          "id": "B",
+          "text": "Use Intersection Observer with windowing (react-window) to render only visible items",
+          "is_correct": true,
+          "feedback": "Correct - Virtualization renders only visible items, maintaining performance at scale"
+        },
+        {
+          "id": "C",
+          "text": "Use pagination with 50 items per page",
+          "is_correct": false,
+          "feedback": "Pagination works but doesn't provide infinite scroll experience"
+        },
+        {
+          "id": "D",
+          "text": "Lazy load images but render all list items",
+          "is_correct": false,
+          "feedback": "Image lazy loading helps but doesn't solve DOM node count problem"
+        }
+      ],
+      "shuffle_options": true,
+      "explanation": "Virtualization (windowing) is essential for large lists. It renders only visible items plus a small buffer, keeping DOM node count low regardless of total items."
+    },
+    {
+      "id": "FE_SDE2_011",
+      "category": "FE_SDE2",
+      "type": "coding",
+      "difficulty": "medium",
+      "time_limit_seconds": 600,
+      "points": 15,
+      "question": "Implement a custom hook `useLocalStorage(key, initialValue)` that:\n1. Syncs with localStorage\n2. Handles JSON serialization/deserialization\n3. Provides error handling for quota exceeded\n4. Supports SSR (returns initialValue on server)\n5. Updates all components using the same key when value changes",
+      "starter_code": "function useLocalStorage(key, initialValue) {\n  // Your implementation\n  // Return: [value, setValue]\n}",
+      "evaluation_rubric": {
+        "correctness": {
+          "weight": 40,
+          "criteria": [
+            "Correct localStorage getItem/setItem usage",
+            "Proper JSON serialization",
+            "SSR safety (typeof window check)",
+            "Cross-tab synchronization"
+          ]
+        },
+        "code_quality": {
+          "weight": 25,
+          "criteria": [
+            "Clean hook structure",
+            "Proper error handling",
+            "Type safety considerations"
+          ]
+        },
+        "best_practices": {
+          "weight": 20,
+          "criteria": [
+            "Handles storage events for sync",
+            "Quota exceeded error handling",
+            "Cleanup on unmount"
+          ]
+        },
+        "efficiency": {
+          "weight": 15,
+          "criteria": [
+            "Minimal re-renders",
+            "Efficient serialization"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "useState", "useEffect", "localStorage", "JSON.parse",
+        "JSON.stringify", "storage event", "addEventListener",
+        "QuotaExceededError", "typeof window", "SSR"
+      ]
+    },
+    {
+      "id": "FE_SDE3_007",
+      "category": "FE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 420,
+      "points": 15,
+      "question": "Your team's design system has 80+ components. Each component has 3-5 variants, and you need to support 4 themes (light, dark, high-contrast, custom). The current implementation uses CSS-in-JS with 200KB of runtime. Design a scalable theming architecture that: reduces bundle size, supports runtime theme switching, and maintains type safety. What would you NOT do?",
+      "evaluation_rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands CSS-in-JS bundle size impact",
+            "Knows CSS variables (custom properties) for theming",
+            "Aware of build-time vs runtime trade-offs",
+            "Considers CSS modules or Tailwind approach"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Proposes CSS variables architecture",
+            "Addresses type safety (TypeScript)",
+            "Runtime theme switching mechanism",
+            "Build-time optimization strategy"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture explanation",
+            "Explains what NOT to do and why",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tool/library recommendations",
+            "Implementation patterns"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "CSS variables", "custom properties", "CSS modules",
+        "build-time", "runtime", "bundle size", "theme tokens",
+        "design tokens", "PostCSS", "type safety", "CSS-in-JS alternatives"
+      ],
+      "red_flags": [
+        "Suggests keeping 200KB CSS-in-JS runtime",
+        "No consideration for bundle size",
+        "Ignores type safety requirement"
+      ]
+    },
+    {
+      "id": "BE_SDE2_006",
+      "category": "BE_SDE2",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "time_limit_seconds": 300,
+      "points": 10,
+      "question": "Your Spring Boot application's startup time increased from 5 seconds to 45 seconds after adding 20 new dependencies. The application uses auto-configuration extensively. Describe your approach to diagnose and fix this performance regression.",
+      "evaluation_rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Knows Spring Boot startup phases",
+            "Understands auto-configuration overhead",
+            "Aware of conditional configuration",
+            "Knows profiling tools (JProfiler, async-profiler)"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Checks auto-configuration report",
+            "Identifies slow bean initialization",
+            "Proposes lazy initialization",
+            "Considers dependency scanning optimization"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Systematic diagnosis approach",
+            "Prioritized fixes"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific Spring Boot features",
+            "Tool names and commands"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "auto-configuration", "conditional on", "lazy initialization",
+        "spring.main.lazy-initialization", "component scan",
+        "JProfiler", "async-profiler", "startup actuator",
+        "bean initialization", "application context"
+      ],
+      "red_flags": [
+        "Suggests removing auto-configuration entirely",
+        "No mention of profiling tools",
+        "Doesn't understand Spring Boot startup process"
+      ]
+    },
+    {
+      "id": "BE_SDE2_007",
+      "category": "BE_SDE2",
+      "type": "coding",
+      "difficulty": "hard",
+      "time_limit_seconds": 720,
+      "points": 15,
+      "question": "Implement a circuit breaker pattern in Java/Spring Boot. Requirements: 1) Open circuit after 5 failures in 60 seconds, 2) Half-open state after 30 seconds, 3) Close circuit after 3 successful calls in half-open, 4) Thread-safe, 5) Provide metrics (failure count, state).",
+      "starter_code": "public class CircuitBreaker {\n    private enum State { CLOSED, OPEN, HALF_OPEN }\n    \n    public boolean allowRequest() {\n        // Your implementation\n    }\n    \n    public void recordSuccess() {\n        // Your implementation\n    }\n    \n    public void recordFailure() {\n        // Your implementation\n    }\n}",
+      "evaluation_rubric": {
+        "correctness": {
+          "weight": 40,
+          "criteria": [
+            "Correct state machine implementation",
+            "Proper failure counting with time window",
+            "Half-open logic correctly implemented",
+            "Thread safety (synchronized or atomic)"
+          ]
+        },
+        "code_quality": {
+          "weight": 25,
+          "criteria": [
+            "Clean state management",
+            "Proper encapsulation",
+            "Good variable naming"
+          ]
+        },
+        "best_practices": {
+          "weight": 20,
+          "criteria": [
+            "Uses AtomicReference or synchronized",
+            "Time-based window implementation",
+            "Proper state transitions"
+          ]
+        },
+        "efficiency": {
+          "weight": 15,
+          "criteria": [
+            "Efficient failure tracking",
+            "Minimal overhead on allowRequest"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "AtomicReference", "synchronized", "state machine",
+        "time window", "sliding window", "failure threshold",
+        "half-open", "circuit breaker", "thread-safe"
+      ]
+    },
+    {
+      "id": "BE_SDE3_006",
+      "category": "BE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 480,
+      "points": 15,
+      "question": "Design a distributed tracing system for 50 microservices. Requirements: trace requests across services, correlate logs, handle 1M traces/day, and provide sub-second query performance for trace lookup. Describe your architecture including: data collection, storage, query layer, and how you'd handle the scale.",
+      "evaluation_rubric": {
+        "accuracy": {
+          "weight": 40,
+          "criteria": [
+            "Understands OpenTelemetry or similar standards",
+            "Knows trace storage options (Jaeger, Zipkin, Tempo)",
+            "Aware of sampling strategies",
+            "Understands trace correlation (trace ID, span ID)"
+          ]
+        },
+        "completeness": {
+          "weight": 30,
+          "criteria": [
+            "Data collection architecture",
+            "Storage strategy (hot vs cold)",
+            "Query/indexing approach",
+            "Sampling strategy for scale"
+          ]
+        },
+        "clarity": {
+          "weight": 20,
+          "criteria": [
+            "Clear architecture diagram description",
+            "Explains scale handling",
+            "Trade-off analysis"
+          ]
+        },
+        "examples": {
+          "weight": 10,
+          "criteria": [
+            "Specific tool names",
+            "Implementation patterns"
+          ]
+        }
+      },
+      "expected_answer_keywords": [
+        "OpenTelemetry", "Jaeger", "Zipkin", "Tempo",
+        "trace ID", "span ID", "sampling", "hot storage",
+        "cold storage", "Elasticsearch", "Cassandra",
+        "query performance", "indexing"
+      ],
+      "red_flags": [
+        "No consideration for scale (1M traces/day)",
+        "Doesn't mention sampling",
+        "Single storage solution without tiering"
+      ]
+    }
+  ]
+}

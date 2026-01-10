@@ -15,6 +15,9 @@ module.exports = {
         'sf-warning': '#F59E0B',
         'sf-error': '#EF4444',
         'sf-surface': '#F8FAFC',
+        'sf-border': '#E2E8F0',
+        'sf-text': '#1E293B',
+        'sf-text-muted': '#64748B',
       },
       fontFamily: {
         sans: ['DM Sans', 'system-ui', 'sans-serif'],

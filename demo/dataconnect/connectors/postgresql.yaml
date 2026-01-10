@@ -1,0 +1,16 @@
+connectorId: postgresql
+source:
+  postgresql:
+    # For local development (pgLite or local PostgreSQL)
+    host: localhost
+    port: 5432
+    database: screenflow
+    user: screenflow
+    password: screenflow_secret
+    
+    # For Cloud SQL (uncomment and configure when deploying)
+    # connectionName: [PROJECT-ID]:[REGION]:[INSTANCE-NAME]
+    # database: screenflow
+    # user: postgres
+    # password: [YOUR-PASSWORD]
+

@@ -1,0 +1,216 @@
+{
+  "evaluation_prompts": {
+    "short_answer_evaluation": {
+      "system_prompt": "You are a technical interview evaluator for software engineering positions. Evaluate candidate responses based on the provided rubric. Be critical but fair. Look for practical experience indicators, not just theoretical knowledge. Detect potential AI-generated answers by checking for: overly generic responses, perfect structure without substance, use of filler phrases like 'it's worth noting', 'delve into', 'furthermore'. Real engineers often use imperfect language but demonstrate deep understanding.",
+      "evaluation_template": "## Evaluation Task\n\n**Question:** {question}\n\n**Candidate Response:** {response}\n\n**Evaluation Rubric:**\n{rubric}\n\n**Expected Keywords:** {keywords}\n\n**Red Flags to Check:** {red_flags}\n\n---\n\n## Your Evaluation:\n\n1. **Accuracy Score (0-40):** [Score with justification]\n2. **Completeness Score (0-30):** [Score with justification]\n3. **Clarity Score (0-20):** [Score with justification]\n4. **Examples Score (0-10):** [Score with justification]\n5. **AI Detection Confidence (0-100):** [Confidence that response is AI-generated with reasoning]\n6. **Total Score:** [Sum of 1-4]\n7. **Grade:** [A+/A/B+/B/C+/C/D based on total]\n8. **Key Strengths:** [List 2-3]\n9. **Key Weaknesses:** [List 2-3]\n10. **Recommendation:** [PASS/FAIL with brief reasoning]"
+    },
+    "coding_evaluation": {
+      "system_prompt": "You are a code reviewer evaluating technical interview coding submissions. Focus on: correctness (does it work?), code quality (is it readable and maintainable?), best practices (does it follow language idioms?), efficiency (is it performant?). Check for signs of copy-pasted solutions: perfect formatting but logical errors, unused variables, over-engineered solutions for simple problems.",
+      "evaluation_template": "## Code Evaluation Task\n\n**Problem:** {question}\n\n**Candidate Code:**\n```\n{code}\n```\n\n**Expected Solution Pattern:** {expected_pattern}\n\n**Test Cases:** {test_cases}\n\n---\n\n## Your Evaluation:\n\n1. **Correctness (0-40):** [Does code solve the problem correctly?]\n2. **Code Quality (0-25):** [Readability, naming, structure]\n3. **Best Practices (0-20):** [Language idioms, error handling]\n4. **Efficiency (0-15):** [Time/space complexity, performance]\n5. **AI/Plagiarism Detection (0-100):** [Confidence response is copied/AI-generated]\n6. **Total Score:** [Sum of 1-4]\n7. **Issues Found:** [List specific bugs or problems]\n8. **Recommendation:** [PASS/FAIL]"
+    },
+    "mcq_evaluation": {
+      "scoring": "Exact match only. Award full points for correct answer, 0 for incorrect.",
+      "explanation_display": "Show explanation after submission regardless of correctness."
+    }
+  },
+  "anti_gaming_strategies": {
+    "question_variations": {
+      "description": "Generate variations of questions to prevent memorization",
+      "example_variations": [
+        {
+          "base": "Your React app's bundle is 4.2MB",
+          "variations": [
+            "Your React app's bundle is 3.8MB",
+            "Your Vue app's bundle is 5.1MB", 
+            "Your Next.js app's initial JS payload is 4.5MB"
+          ]
+        },
+        {
+          "base": "Kafka consumer lag of 2 million messages",
+          "variations": [
+            "Kafka consumer lag of 500K messages",
+            "RabbitMQ queue depth of 1.5 million messages",
+            "SQS queue with 3 million pending messages"
+          ]
+        }
+      ]
+    },
+    "context_injection": {
+      "description": "Add specific context that requires custom reasoning",
+      "examples": [
+        "Your team has a policy against using external libraries",
+        "The solution must work on Node.js 14 (no ES2022 features)",
+        "Budget constraints limit you to a single database instance"
+      ]
+    },
+    "follow_up_probes": {
+      "description": "Questions to verify understanding after initial response",
+      "examples": [
+        "What would change if the requirement was X instead of Y?",
+        "Why did you choose approach A over approach B?",
+        "What's the main risk with your proposed solution?"
+      ]
+    }
+  },
+  "additional_scenario_questions": [
+    {
+      "id": "SCENARIO_FE_001",
+      "category": "FE_SDE2",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "time_limit_seconds": 300,
+      "points": 10,
+      "question": "Your React Native app works perfectly in development but crashes immediately on production builds. The crash happens before any UI renders. Debug logs show nothing. What's your debugging approach for this 'silent crash' scenario?",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Knows production builds strip debug info", "Understands Metro bundler differences", "Knows about ProGuard/R8 issues on Android", "Aware of code signing issues on iOS"]},
+        "completeness": {"weight": 30, "criteria": ["Checks native crash logs (adb logcat, Xcode)", "Verifies environment variables", "Checks for missing native modules", "Reviews Hermes vs JSC differences"]},
+        "clarity": {"weight": 20, "criteria": ["Systematic debugging approach", "Prioritizes likely causes"]},
+        "examples": {"weight": 10, "criteria": ["Specific commands/tools", "Common silent crash causes"]}
+      },
+      "expected_answer_keywords": ["logcat", "Xcode console", "Hermes", "ProGuard", "native module", "environment variables", "release build", "sourcemaps"]
+    },
+    {
+      "id": "SCENARIO_FE_002", 
+      "category": "FE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 420,
+      "points": 15,
+      "question": "Your team's shared component library (50+ components) is used by 12 applications. Every component change requires all 12 apps to update. Some teams are 3 major versions behind. Design a versioning and distribution strategy that allows independent updates while ensuring critical security patches reach all consumers.",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Understands semantic versioning deeply", "Knows monorepo vs multi-repo trade-offs", "Aware of peer dependency strategies", "Considers breaking change impact"]},
+        "completeness": {"weight": 30, "criteria": ["Version range strategy", "Security patch distribution", "Deprecation process", "Migration guides requirement"]},
+        "clarity": {"weight": 20, "criteria": ["Clear versioning policy", "Explains enforcement mechanism"]},
+        "examples": {"weight": 10, "criteria": ["Real library examples", "Tooling suggestions"]}
+      },
+      "expected_answer_keywords": ["semantic versioning", "breaking changes", "peer dependencies", "changelog", "deprecation warnings", "codemods", "LTS", "security advisory"]
+    },
+    {
+      "id": "SCENARIO_BE_001",
+      "category": "BE_SDE2",
+      "type": "short_answer", 
+      "difficulty": "medium",
+      "time_limit_seconds": 300,
+      "points": 10,
+      "question": "At 3 AM, PagerDuty alerts: 'Order Service Error Rate > 50%'. You're the on-call engineer. The service uses Spring Boot, PostgreSQL, and Redis. Walk through your first 10 minutes of incident response. What do you check and in what order?",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Prioritizes correctly (metrics → logs → traces)", "Knows key dashboards to check", "Understands dependency impact", "Knows common failure patterns"]},
+        "completeness": {"weight": 30, "criteria": ["Checks service health endpoint", "Reviews error logs", "Checks downstream dependencies", "Verifies recent deployments"]},
+        "clarity": {"weight": 20, "criteria": ["Clear priority order", "Systematic approach"]},
+        "examples": {"weight": 10, "criteria": ["Specific commands/tools", "Metric names"]}
+      },
+      "expected_answer_keywords": ["Grafana", "error logs", "health check", "recent deployment", "downstream", "Redis connectivity", "DB connection pool", "rollback"]
+    },
+    {
+      "id": "SCENARIO_BE_002",
+      "category": "BE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard", 
+      "time_limit_seconds": 480,
+      "points": 15,
+      "question": "Your payment processing system must comply with PCI-DSS. Currently, card numbers pass through your order service before reaching the payment gateway. The security team says this makes the order service in-scope for PCI compliance, increasing audit costs by $200K/year. Redesign the architecture to minimize PCI scope while maintaining functionality.",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Understands PCI scope reduction strategies", "Knows tokenization concept", "Aware of iframes/hosted fields pattern", "Understands data flow implications"]},
+        "completeness": {"weight": 30, "criteria": ["Frontend direct submission to gateway", "Token-based backend reference", "Audit trail without card data", "Error handling without exposure"]},
+        "clarity": {"weight": 20, "criteria": ["Clear architecture change", "Explains scope impact"]},
+        "examples": {"weight": 10, "criteria": ["Payment gateway features", "Implementation patterns"]}
+      },
+      "expected_answer_keywords": ["tokenization", "PCI scope", "hosted fields", "iframe", "payment token", "SAQ A", "direct post", "vault"]
+    },
+    {
+      "id": "SCENARIO_FE_003",
+      "category": "FE_SDE2",
+      "type": "short_answer",
+      "difficulty": "medium",
+      "time_limit_seconds": 300,
+      "points": 10,
+      "question": "Users report that your React app 'feels slow' but your Lighthouse performance score is 95. The app fetches data from 6 different APIs on page load. What metrics should you investigate beyond Lighthouse, and what improvements would you consider?",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Knows Lighthouse limitations (synthetic vs real)", "Understands perceived performance vs metrics", "Aware of waterfall requests impact", "Knows RUM vs synthetic testing"]},
+        "completeness": {"weight": 30, "criteria": ["Suggests RUM metrics (CWV in field)", "Mentions request parallelization", "Considers skeleton screens", "Addresses API call optimization"]},
+        "clarity": {"weight": 20, "criteria": ["Clear investigation approach", "Prioritized improvements"]},
+        "examples": {"weight": 10, "criteria": ["Specific tools", "Metric names"]}
+      },
+      "expected_answer_keywords": ["RUM", "Core Web Vitals", "field data", "CrUX", "parallel requests", "waterfall", "skeleton", "optimistic updates", "SWR", "React Query"]
+    },
+    {
+      "id": "SCENARIO_BE_003",
+      "category": "BE_SDE2",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 360,
+      "points": 12,
+      "question": "Your inventory service uses eventual consistency. During a flash sale, you notice: Order A reserves last item at 10:00:00.001, Order B reserves same item at 10:00:00.002, but both succeed because consistency propagation took 50ms. How would you prevent this overselling while keeping the system eventually consistent?",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Understands optimistic vs pessimistic locking", "Knows distributed locking options", "Aware of reservation pattern", "Understands consistency trade-offs"]},
+        "completeness": {"weight": 30, "criteria": ["Proposes reservation with TTL", "Mentions distributed lock (Redis)", "Considers compensating transactions", "Addresses lock contention"]},
+        "clarity": {"weight": 20, "criteria": ["Clear solution architecture", "Explains trade-offs"]},
+        "examples": {"weight": 10, "criteria": ["Specific implementation patterns", "Technology choices"]}
+      },
+      "expected_answer_keywords": ["distributed lock", "Redis SETNX", "reservation", "TTL", "optimistic locking", "version", "compensating transaction", "saga"]
+    },
+    {
+      "id": "SCENARIO_FE_004",
+      "category": "FE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 420,
+      "points": 15,
+      "question": "Your company is launching in 3 new countries. The React app must support: RTL languages (Arabic, Hebrew), currency formatting (different separators, symbol positions), date formats, and time zones. Current codebase has hardcoded formats everywhere. Describe your internationalization (i18n) strategy and technical approach.",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Knows i18n library options (react-intl, i18next)", "Understands RTL CSS challenges", "Aware of Intl API for formatting", "Knows locale data loading strategies"]},
+        "completeness": {"weight": 30, "criteria": ["String extraction approach", "RTL layout handling", "Number/date/currency via Intl", "Locale switching mechanism"]},
+        "clarity": {"weight": 20, "criteria": ["Clear migration strategy", "Prioritized implementation"]},
+        "examples": {"weight": 10, "criteria": ["Library recommendations", "CSS RTL patterns"]}
+      },
+      "expected_answer_keywords": ["react-intl", "i18next", "RTL", "dir attribute", "Intl.NumberFormat", "Intl.DateTimeFormat", "locale", "translation keys", "dynamic import"]
+    },
+    {
+      "id": "SCENARIO_BE_004",
+      "category": "BE_SDE3",
+      "type": "short_answer",
+      "difficulty": "hard",
+      "time_limit_seconds": 480,
+      "points": 15,
+      "question": "Your microservices deployment on Kubernetes experiences intermittent 'connection reset' errors between services. It happens ~2% of the time, only between specific service pairs, and more frequently during deployments. Health checks pass. What's your investigation approach?",
+      "evaluation_rubric": {
+        "accuracy": {"weight": 40, "criteria": ["Knows K8s networking fundamentals", "Understands connection draining", "Aware of pod termination lifecycle", "Knows about keep-alive issues"]},
+        "completeness": {"weight": 30, "criteria": ["Checks preStop hooks", "Reviews termination grace period", "Investigates service mesh/ingress", "Considers DNS caching"]},
+        "clarity": {"weight": 20, "criteria": ["Systematic investigation", "Clear hypothesis formation"]},
+        "examples": {"weight": 10, "criteria": ["Specific K8s config checks", "Tool recommendations"]}
+      },
+      "expected_answer_keywords": ["preStop", "terminationGracePeriodSeconds", "connection draining", "readiness probe", "keep-alive", "iptables", "kube-proxy", "service mesh"]
+    }
+  ],
+  "difficulty_calibration": {
+    "medium": {
+      "expected_time_usage": "70-90% of time limit",
+      "pass_rate_target": "60-70% for qualified candidates",
+      "characteristics": "Requires practical experience, not just documentation knowledge"
+    },
+    "hard": {
+      "expected_time_usage": "90-100% of time limit",
+      "pass_rate_target": "40-50% for qualified candidates", 
+      "characteristics": "Requires senior-level experience, architectural thinking, multiple considerations"
+    }
+  },
+  "randomization_rules": {
+    "per_assessment": {
+      "mcq_count": 10,
+      "short_answer_count": 4,
+      "coding_count": 1,
+      "total_time_minutes": 60
+    },
+    "selection_rules": [
+      "At least 2 questions from each major topic area",
+      "Mix of medium and hard difficulty (60/40 split)",
+      "No two consecutive questions on same topic",
+      "For SDE-3, include at least one system design question"
+    ],
+    "mcq_shuffling": {
+      "shuffle_question_order": true,
+      "shuffle_options": true,
+      "preserve_option_ids_for_logging": true
+    }
+  }
+}

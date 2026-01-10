@@ -1,0 +1,314 @@
+{
+  "anti_ai_detection_system": {
+    "version": "1.0",
+    "overview": "Multi-layered AI cheating detection combining technical detection, behavioral analysis, and question design",
+    
+    "layer_1_technical_detection": {
+      "description": "Browser-level detection of AI tools, extensions, and scripts",
+      
+      "extension_detection_script": {
+        "purpose": "Detect common AI assistant extensions",
+        "code": "// Paste this in your assessment platform\n\nconst AI_EXTENSION_SIGNATURES = {\n  // DOM elements injected by AI tools\n  domSignatures: [\n    '[data-claude-overlay]',\n    '[data-chatgpt-helper]',\n    '.copilot-suggestion',\n    '#grammarly-extension-root',\n    '[data-codeium]',\n    '.tabnine-suggestion',\n    '[data-cursor-ai]',\n    '.phind-overlay',\n    '[data-perplexity]',\n    '.github-copilot-overlay',\n    '[data-sourcegraph]',\n    '.cody-ai-panel',\n    '[data-continue-dev]',\n    '.blackbox-ai',\n    '[data-pieces]'\n  ],\n  \n  // Global variables set by extensions\n  globalVars: [\n    '__CLAUDE_EXTENSION__',\n    '__CHATGPT_HELPER__',\n    '__COPILOT_INIT__',\n    '__AI_ASSISTANT_ACTIVE__',\n    '__CODEIUM_LOADED__',\n    'grammarly',\n    '__TABNINE__'\n  ],\n  \n  // Content script injection patterns\n  contentScripts: [\n    'chrome-extension://',\n    'moz-extension://'\n  ]\n};\n\nfunction detectAIExtensions() {\n  const detections = [];\n  \n  // Check DOM for AI tool elements\n  AI_EXTENSION_SIGNATURES.domSignatures.forEach(selector => {\n    if (document.querySelector(selector)) {\n      detections.push({ type: 'dom_element', selector });\n    }\n  });\n  \n  // Check global variables\n  AI_EXTENSION_SIGNATURES.globalVars.forEach(varName => {\n    if (window[varName] !== undefined) {\n      detections.push({ type: 'global_var', name: varName });\n    }\n  });\n  \n  // Check for content script injections\n  const scripts = document.querySelectorAll('script[src]');\n  scripts.forEach(script => {\n    AI_EXTENSION_SIGNATURES.contentScripts.forEach(pattern => {\n      if (script.src.includes(pattern)) {\n        detections.push({ type: 'content_script', src: script.src });\n      }\n    });\n  });\n  \n  return detections;\n}",
+        "usage": "Call detectAIExtensions() periodically during assessment and on answer submission"
+      },
+      
+      "clipboard_monitoring": {
+        "purpose": "Detect copy-paste from external AI tools",
+        "code": "const clipboardEvents = [];\n\nfunction monitorClipboard() {\n  // Track paste events\n  document.addEventListener('paste', (e) => {\n    const pastedText = e.clipboardData.getData('text');\n    clipboardEvents.push({\n      timestamp: Date.now(),\n      length: pastedText.length,\n      preview: pastedText.substring(0, 50),\n      isLargePaste: pastedText.length > 100,\n      containsCodePatterns: /```|function|const |let |import |class /.test(pastedText)\n    });\n    \n    // Flag large pastes as suspicious\n    if (pastedText.length > 200) {\n      flagSuspiciousActivity('large_paste', {\n        length: pastedText.length,\n        timestamp: Date.now()\n      });\n    }\n  });\n  \n  // Detect Ctrl+V without actual paste (some tools intercept)\n  document.addEventListener('keydown', (e) => {\n    if (e.ctrlKey && e.key === 'v') {\n      // If no paste event follows within 100ms, something intercepted it\n      setTimeout(() => {\n        const recentPaste = clipboardEvents.find(\n          p => Date.now() - p.timestamp < 200\n        );\n        if (!recentPaste) {\n          flagSuspiciousActivity('intercepted_paste', { timestamp: Date.now() });\n        }\n      }, 100);\n    }\n  });\n}",
+        "detection_signals": [
+          "Paste > 200 characters likely from AI",
+          "Paste containing code structure from Q&A site or AI",
+          "Multiple large pastes in succession",
+          "Paste → immediate submit without review"
+        ]
+      },
+      
+      "focus_tracking": {
+        "purpose": "Detect tab switching to AI tools",
+        "code": "const focusEvents = [];\nlet lastFocusLoss = null;\n\nfunction trackFocus() {\n  document.addEventListener('visibilitychange', () => {\n    const now = Date.now();\n    \n    if (document.hidden) {\n      lastFocusLoss = now;\n      focusEvents.push({ type: 'blur', timestamp: now });\n    } else {\n      const awayDuration = lastFocusLoss ? now - lastFocusLoss : 0;\n      focusEvents.push({ \n        type: 'focus', \n        timestamp: now,\n        awayDuration \n      });\n      \n      // Suspicious: away for 5-30 seconds (time to ask AI)\n      if (awayDuration > 5000 && awayDuration < 60000) {\n        flagSuspiciousActivity('suspicious_tab_switch', {\n          duration: awayDuration,\n          timestamp: now\n        });\n      }\n    }\n  });\n  \n  // Also track window blur (multiple monitors)\n  window.addEventListener('blur', () => {\n    focusEvents.push({ type: 'window_blur', timestamp: Date.now() });\n  });\n}",
+        "suspicious_patterns": [
+          "Tab switch → 10-30 seconds away → return → immediate typing",
+          "Multiple short tab switches during one question",
+          "Tab switch exactly before answer starts"
+        ]
+      }
+    },
+    
+    "layer_2_behavioral_analysis": {
+      "description": "Analyze typing patterns and interaction behavior to detect AI assistance",
+      
+      "typing_pattern_analysis": {
+        "purpose": "Human typing has unique patterns AI-assisted answers lack",
+        "code": "class TypingAnalyzer {\n  constructor() {\n    this.keystrokes = [];\n    this.deletions = 0;\n    this.corrections = 0;\n  }\n  \n  recordKeystroke(event) {\n    const now = Date.now();\n    const lastKey = this.keystrokes[this.keystrokes.length - 1];\n    const timeSinceLastKey = lastKey ? now - lastKey.timestamp : 0;\n    \n    this.keystrokes.push({\n      key: event.key,\n      timestamp: now,\n      interval: timeSinceLastKey,\n      isBackspace: event.key === 'Backspace',\n      isDelete: event.key === 'Delete'\n    });\n    \n    if (event.key === 'Backspace' || event.key === 'Delete') {\n      this.deletions++;\n    }\n  }\n  \n  analyze() {\n    if (this.keystrokes.length < 20) {\n      return { sufficient_data: false };\n    }\n    \n    // Calculate metrics\n    const intervals = this.keystrokes\n      .filter(k => k.interval > 0 && k.interval < 2000)\n      .map(k => k.interval);\n    \n    const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;\n    const variance = intervals.reduce((sum, i) => sum + Math.pow(i - avgInterval, 2), 0) / intervals.length;\n    const stdDev = Math.sqrt(variance);\n    \n    // Coefficient of variation - human typing has high variability\n    const cv = stdDev / avgInterval;\n    \n    // Deletion ratio - humans make mistakes and correct\n    const deletionRatio = this.deletions / this.keystrokes.length;\n    \n    // Pause analysis - humans pause to think\n    const longPauses = intervals.filter(i => i > 1000).length;\n    const pauseRatio = longPauses / intervals.length;\n    \n    // AI-ASSISTED SIGNALS (RED FLAGS)\n    const signals = {\n      // Very consistent typing speed = likely pasting or AI\n      tooConsistent: cv < 0.3,\n      // No corrections = suspicious\n      noCorrections: deletionRatio < 0.02,\n      // No thinking pauses = suspicious\n      noThinkingPauses: pauseRatio < 0.05,\n      // Perfect typing speed = bot-like\n      perfectSpeed: avgInterval < 100 || avgInterval > 500,\n      // Unnatural burst pattern (paste-like)\n      burstPattern: this.detectBurstPattern(intervals)\n    };\n    \n    const suspicionScore = Object.values(signals).filter(Boolean).length;\n    \n    return {\n      sufficient_data: true,\n      avgInterval,\n      cv,\n      deletionRatio,\n      pauseRatio,\n      signals,\n      suspicionScore,\n      likely_ai_assisted: suspicionScore >= 3\n    };\n  }\n  \n  detectBurstPattern(intervals) {\n    // AI/paste shows: slow → sudden burst of fast keys → slow\n    let bursts = 0;\n    for (let i = 5; i < intervals.length - 5; i++) {\n      const before = intervals.slice(i-5, i).reduce((a,b) => a+b, 0) / 5;\n      const current = intervals.slice(i, i+5).reduce((a,b) => a+b, 0) / 5;\n      const after = intervals.slice(i+5, i+10).reduce((a,b) => a+b, 0) / 5;\n      \n      // Burst = normal speed, then very fast, then normal\n      if (before > 150 && current < 50 && after > 150) {\n        bursts++;\n      }\n    }\n    return bursts >= 2;\n  }\n}",
+        "human_typing_characteristics": [
+          "Coefficient of variation > 0.4 (high variability)",
+          "Deletion ratio 3-15% (corrections)",
+          "Thinking pauses (1-3 seconds) between thoughts",
+          "Speed varies with word difficulty",
+          "Common typos for their keyboard layout"
+        ],
+        "ai_assisted_characteristics": [
+          "Very consistent typing speed (CV < 0.3)",
+          "Near-zero corrections",
+          "No thinking pauses",
+          "Perfect punctuation without corrections",
+          "Burst patterns suggesting paste"
+        ]
+      },
+      
+      "response_timing_analysis": {
+        "purpose": "AI responses are either too fast (paste) or have suspicious timing",
+        "rules": {
+          "too_fast": "Response > 200 words in < 60 seconds = definitely AI",
+          "suspicious_fast": "Response > 100 words in < 90 seconds = likely AI",
+          "too_perfect_timing": "Consistent 2-3 minute responses regardless of question difficulty",
+          "no_thinking_time": "Typing starts within 5 seconds of seeing question"
+        },
+        "code": "function analyzeResponseTiming(questionShownTime, typingStartTime, submitTime, wordCount, questionDifficulty) {\n  const thinkingTime = typingStartTime - questionShownTime;\n  const typingTime = submitTime - typingStartTime;\n  const totalTime = submitTime - questionShownTime;\n  const wordsPerMinute = (wordCount / typingTime) * 60000;\n  \n  const flags = [];\n  \n  // Started typing immediately = copy paste ready\n  if (thinkingTime < 3000 && wordCount > 50) {\n    flags.push('no_thinking_time');\n  }\n  \n  // Superhuman typing speed\n  if (wordsPerMinute > 100) {\n    flags.push('impossible_typing_speed');\n  }\n  \n  // Perfect response time for difficulty\n  const expectedTime = questionDifficulty === 'hard' ? 300000 : 180000;\n  if (Math.abs(totalTime - expectedTime) < 10000 && wordCount > 100) {\n    flags.push('suspiciously_perfect_timing');\n  }\n  \n  return {\n    thinkingTime,\n    typingTime,\n    wordsPerMinute,\n    flags,\n    suspicionScore: flags.length\n  };\n}"
+      },
+      
+      "answer_quality_vs_speed_matrix": {
+        "description": "Map answer quality against time taken - AI users have unnatural pattern",
+        "matrix": {
+          "fast_and_perfect": "HIGH SUSPICION - Likely AI",
+          "fast_and_poor": "Normal - rushed human",
+          "slow_and_perfect": "Normal - careful human",
+          "slow_and_poor": "Normal - struggling human",
+          "very_fast_and_very_long": "DEFINITE AI - impossible for humans"
+        }
+      }
+    },
+    
+    "layer_3_question_design": {
+      "description": "Questions designed to be fundamentally unanswerable by AI",
+      
+      "anti_ai_question_types": [
+        {
+          "type": "visual_context_required",
+          "description": "Questions that reference a dynamic screenshot/diagram shown only to the user",
+          "example": "Look at the network waterfall chart on your screen. What is the third-longest request and what's blocking it?"
+        },
+        {
+          "type": "real_time_interaction",
+          "description": "User must interact with a live system and report observations",
+          "example": "Open the browser DevTools. Go to Network tab. Reload the page. How many requests are made before DOMContentLoaded?"
+        },
+        {
+          "type": "personal_verification",
+          "description": "Questions that require verifiable personal information",
+          "example": "In your current project, what was the last git commit message you wrote? (We may verify this)"
+        },
+        {
+          "type": "dynamic_calculation",
+          "description": "Show unique numbers, ask for calculation",
+          "example": "Given these randomly generated server metrics (shown on screen), calculate the 95th percentile response time"
+        },
+        {
+          "type": "callback_trap",
+          "description": "Later questions reference earlier answers - AI can't maintain context if copy-pasting",
+          "example": "Earlier you mentioned [their exact previous answer]. What would happen if you changed the database to PostgreSQL instead?"
+        },
+        {
+          "type": "contradiction_test",
+          "description": "Present false premise, see if they catch it",
+          "example": "Since JavaScript is a strongly typed language, how would you handle the type mismatch here? (JS is NOT strongly typed)"
+        }
+      ]
+    }
+  },
+  
+  "replacement_questions": {
+    "description": "Questions to replace Q100 and add more anti-AI resistant questions",
+    
+    "Q100_replacement": {
+      "id": "Q100",
+      "role": "FE_SDE3",
+      "category": "real_time_debug",
+      "difficulty": "hard",
+      "question": "I'm sharing my screen with a React app that has a bug. You'll see the UI freeze when clicking 'Submit'. Using only what you can see on screen (not what you imagine), tell me: 1) What component is visible when it freezes? 2) What do you think is causing it based on the visible symptoms? 3) What would you check first in DevTools?",
+      "why_anti_ai": "Requires visual context from live shared screen. AI cannot see the screen.",
+      "evaluation": {
+        "human_signals": [
+          "References specific UI elements visible on screen",
+          "Asks clarifying questions about what they see",
+          "Makes educated guesses based on visual behavior"
+        ],
+        "ai_signals": [
+          "Gives generic React debugging advice",
+          "Lists all possible causes without referencing visible symptoms",
+          "Doesn't ask about what's on screen"
+        ]
+      }
+    },
+    
+    "additional_anti_ai_questions": [
+      {
+        "id": "Q101",
+        "role": "ALL",
+        "category": "personal_verification",
+        "type": "callback_verification",
+        "question": "You mentioned earlier that you worked on [INSERT THEIR PREVIOUS ANSWER ABOUT A PROJECT]. Describe the folder structure of that project's frontend. What were the top 3 npm packages by bundle size?",
+        "why_anti_ai": "References their own earlier answer. Requires memory of real project details.",
+        "implementation": "Programmatically insert reference to their earlier answer"
+      },
+      {
+        "id": "Q102",
+        "role": "BE_SDE2",
+        "category": "live_calculation",
+        "type": "dynamic_numbers",
+        "question": "Your server logs show: [RANDOMLY GENERATED] - 95 requests at 45ms, 50 requests at 120ms, 30 requests at 350ms, 15 requests at 800ms, 10 requests at 2.1s. What's the p99 latency? What percentage of requests meet a 200ms SLA?",
+        "why_anti_ai": "Numbers are randomly generated per user. AI would need to actually calculate.",
+        "implementation": "Generate unique numbers for each candidate. Store for verification."
+      },
+      {
+        "id": "Q103",
+        "role": "FE_SDE2",
+        "category": "visual_context",
+        "type": "screenshot_based",
+        "question": "[SHOW SCREENSHOT OF BROWSER DEVTOOLS PERFORMANCE PANEL] Looking at this Performance recording, what is the main thread doing during the 2.5 second gap? What component is causing the most paint time?",
+        "why_anti_ai": "Requires reading actual screenshot. AI cannot see images in their context.",
+        "implementation": "Show real DevTools screenshot, ask about specific details only visible in image"
+      },
+      {
+        "id": "Q104",
+        "role": "ALL",
+        "category": "contradiction_trap",
+        "type": "false_premise",
+        "question": "In Kafka, since messages are guaranteed to be delivered in order across all partitions and consumers always receive messages exactly once by default, how would you design a system that can handle out-of-order messages?",
+        "why_anti_ai": "Contains FALSE premise (Kafka doesn't guarantee cross-partition ordering or exactly-once by default). Human experts will correct it. AI often accepts and builds on false premises.",
+        "expected_human_response": "Actually, Kafka only guarantees order within a partition, not across partitions. And exactly-once requires specific configuration...",
+        "ai_red_flag": "Answers the question without correcting the false premise"
+      },
+      {
+        "id": "Q105",
+        "role": "BE_SDE2",
+        "category": "personal_experience",
+        "type": "specific_details",
+        "question": "Think of the worst production incident you personally handled. Don't tell me what went wrong yet - first tell me: What day of the week was it? What time did the alert fire? Were you at home or office? What was the first tool you opened?",
+        "why_anti_ai": "Asks for specific sensory/temporal details before the incident itself. Real memories have these details. AI fabricates generic scenarios.",
+        "human_signals": [
+          "Specific day/time ('It was a Tuesday, around 3pm')",
+          "Location context ('I was working from home')",
+          "Emotional context ('I remember my heart sinking')",
+          "Specific first action ('I opened Datadog')"
+        ],
+        "ai_signals": [
+          "Vague time ('During work hours')",
+          "Generic location ('At my desk')",
+          "No emotional context",
+          "Generic tools ('I checked the logs')"
+        ]
+      },
+      {
+        "id": "Q106",
+        "role": "FE_SDE2",
+        "category": "real_time_task",
+        "type": "timed_action",
+        "question": "Open your browser console right now and type: performance.now(). What number do you see? (You have 15 seconds to answer)",
+        "why_anti_ai": "Requires actual browser interaction. AI cannot execute browser commands.",
+        "time_limit": 15,
+        "verification": "Number should be reasonable for time since page load. Same answer = cheating"
+      },
+      {
+        "id": "Q107",
+        "role": "ALL",
+        "category": "follow_up_probe",
+        "type": "depth_test",
+        "question": "In your previous answer, you mentioned [EXTRACT KEY TERM FROM THEIR PREVIOUS ANSWER]. Explain this to me as if I'm a junior developer who has never heard of it. Use an analogy from everyday life.",
+        "why_anti_ai": "Forces explanation of their own stated knowledge. AI-assisted answers often can't explain their own content in different words.",
+        "implementation": "Parse previous answer, extract technical term, ask for ELI5"
+      },
+      {
+        "id": "Q108",
+        "role": "BE_SDE3",
+        "category": "opinion_defense",
+        "type": "controversial_take",
+        "question": "What's a popular technology or pattern that you think is overrated or misused? Don't give a balanced take - give me your honest, possibly unpopular opinion and defend it strongly.",
+        "why_anti_ai": "AI is trained to be balanced and hedge. Genuine experts have strong, sometimes unpopular opinions.",
+        "human_signals": [
+          "Strong, specific opinion ('I think Kubernetes is overkill for 90% of companies')",
+          "Personal experience backing it ('I've seen three startups waste months on K8s')",
+          "Acknowledges being controversial ('I know this is unpopular but...')"
+        ],
+        "ai_signals": [
+          "Balanced take ('It depends on the use case')",
+          "Lists pros and cons equally",
+          "Uses 'some argue that' hedging language",
+          "No personal anecdotes"
+        ]
+      },
+      {
+        "id": "Q109",
+        "role": "FE_SDE2",
+        "category": "this_moment",
+        "type": "present_tense",
+        "question": "Without looking - what browser are you using right now? What's the name of the tab immediately to the left of this assessment? How many Chrome extensions do you have installed?",
+        "why_anti_ai": "Asks about their immediate environment. AI cannot know this.",
+        "time_limit": 20,
+        "follow_up": "If they answer 'Chrome' but earlier detection showed AI extensions, flag inconsistency"
+      },
+      {
+        "id": "Q110",
+        "role": "ALL",
+        "category": "rapid_fire",
+        "type": "speed_round",
+        "question_set": [
+          "Which is faster: Array.forEach or for loop? Just answer, don't explain.",
+          "Default port for PostgreSQL?",
+          "Does React useState trigger re-render if same value?",
+          "Name ONE thing wrong with this: SELECT * FROM users WHERE id = '${userId}'",
+          "Three-letter HTTP method for partial update?"
+        ],
+        "why_anti_ai": "Rapid-fire questions with 5-second limit each. No time to query AI.",
+        "time_per_question": 5,
+        "human_signals": [
+          "Immediate, instinctive answers",
+          "Might get one wrong (normal)",
+          "Uses shorthand ('for loop', '5432', 'PATCH')"
+        ],
+        "ai_signals": [
+          "Delayed response (querying AI)",
+          "Over-detailed answers",
+          "Perfect accuracy suspicious in speed round"
+        ]
+      }
+    ]
+  },
+  
+  "detection_scoring_model": {
+    "description": "Combine all signals into a single AI-assistance probability score",
+    
+    "signal_weights": {
+      "extension_detected": 50,
+      "large_paste_detected": 30,
+      "suspicious_tab_switch": 20,
+      "typing_pattern_ai_like": 35,
+      "no_corrections_in_typing": 15,
+      "impossible_typing_speed": 40,
+      "no_thinking_pauses": 15,
+      "fast_and_perfect_answer": 25,
+      "didnt_correct_false_premise": 45,
+      "generic_answer_no_specifics": 20,
+      "perfect_formatting": 10,
+      "uses_ai_phrases": 15
+    },
+    
+    "thresholds": {
+      "low_risk": "0-30",
+      "medium_risk": "31-60", 
+      "high_risk": "61-80",
+      "definite_ai": "81-100"
+    },
+    
+    "actions": {
+      "low_risk": "Normal scoring",
+      "medium_risk": "Flag for human review, continue assessment",
+      "high_risk": "Add verification questions, reduce score by 20%",
+      "definite_ai": "Pause assessment, require video verification or fail"
+    }
+  },
+  
+  "implementation_code": {
+    "complete_detection_class": "class AIDetectionSystem {\n  constructor() {\n    this.typingAnalyzer = new TypingAnalyzer();\n    this.focusEvents = [];\n    this.clipboardEvents = [];\n    this.suspiciousActivities = [];\n    this.extensionDetections = [];\n    this.answerTimings = [];\n    \n    this.init();\n  }\n  \n  init() {\n    // Start all monitoring\n    this.monitorClipboard();\n    this.trackFocus();\n    this.setupTypingCapture();\n    this.periodicExtensionCheck();\n  }\n  \n  periodicExtensionCheck() {\n    // Check for extensions every 30 seconds\n    setInterval(() => {\n      const detections = detectAIExtensions();\n      if (detections.length > 0) {\n        this.extensionDetections.push({\n          timestamp: Date.now(),\n          detections\n        });\n        this.flagSuspiciousActivity('ai_extension_detected', detections);\n      }\n    }, 30000);\n  }\n  \n  recordQuestionStart(questionId) {\n    this.currentQuestion = {\n      id: questionId,\n      shownAt: Date.now(),\n      typingStartedAt: null,\n      keystrokeCount: 0\n    };\n    this.typingAnalyzer = new TypingAnalyzer();\n  }\n  \n  recordTypingStart() {\n    if (this.currentQuestion && !this.currentQuestion.typingStartedAt) {\n      this.currentQuestion.typingStartedAt = Date.now();\n    }\n  }\n  \n  recordAnswer(answer, questionDifficulty) {\n    const now = Date.now();\n    const wordCount = answer.split(/\\s+/).length;\n    \n    const timing = {\n      questionId: this.currentQuestion.id,\n      thinkingTime: this.currentQuestion.typingStartedAt - this.currentQuestion.shownAt,\n      typingTime: now - this.currentQuestion.typingStartedAt,\n      totalTime: now - this.currentQuestion.shownAt,\n      wordCount,\n      wordsPerMinute: (wordCount / (now - this.currentQuestion.typingStartedAt)) * 60000\n    };\n    \n    const typingAnalysis = this.typingAnalyzer.analyze();\n    const contentAnalysis = this.analyzeContent(answer);\n    \n    return {\n      timing,\n      typingAnalysis,\n      contentAnalysis,\n      suspicionScore: this.calculateSuspicionScore(timing, typingAnalysis, contentAnalysis),\n      focusEvents: this.focusEvents.filter(e => \n        e.timestamp > this.currentQuestion.shownAt\n      ),\n      clipboardEvents: this.clipboardEvents.filter(e =>\n        e.timestamp > this.currentQuestion.shownAt\n      )\n    };\n  }\n  \n  analyzeContent(answer) {\n    const aiPhrases = [\n      /it's worth noting/i,\n      /it's important to note/i,\n      /delve into/i,\n      /in conclusion/i,\n      /furthermore/i,\n      /however, it's important/i,\n      /that being said/i,\n      /let me break this down/i,\n      /great question/i,\n      /absolutely/i,\n      /I'd be happy to/i\n    ];\n    \n    const flags = [];\n    \n    aiPhrases.forEach(pattern => {\n      if (pattern.test(answer)) {\n        flags.push({ type: 'ai_phrase', pattern: pattern.source });\n      }\n    });\n    \n    // Check for too-perfect formatting\n    const bulletPoints = (answer.match(/^[•\\-\\*]/gm) || []).length;\n    const headers = (answer.match(/^#+\\s/gm) || []).length;\n    if (bulletPoints > 5 && headers >= 2) {\n      flags.push({ type: 'over_formatted' });\n    }\n    \n    // Check for lack of personal pronouns (AI often avoids 'I')\n    const personalPronouns = (answer.match(/\\bI\\b|\\bmy\\b|\\bme\\b/gi) || []).length;\n    if (answer.length > 500 && personalPronouns < 2) {\n      flags.push({ type: 'no_personal_pronouns' });\n    }\n    \n    return { flags };\n  }\n  \n  calculateSuspicionScore(timing, typingAnalysis, contentAnalysis) {\n    let score = 0;\n    \n    // Timing signals\n    if (timing.wordsPerMinute > 100) score += 40;\n    else if (timing.wordsPerMinute > 70) score += 20;\n    \n    if (timing.thinkingTime < 3000 && timing.wordCount > 50) score += 20;\n    \n    // Typing signals\n    if (typingAnalysis.sufficient_data) {\n      if (typingAnalysis.signals.tooConsistent) score += 25;\n      if (typingAnalysis.signals.noCorrections) score += 15;\n      if (typingAnalysis.signals.noThinkingPauses) score += 15;\n      if (typingAnalysis.signals.burstPattern) score += 30;\n    }\n    \n    // Content signals\n    contentAnalysis.flags.forEach(flag => {\n      if (flag.type === 'ai_phrase') score += 10;\n      if (flag.type === 'over_formatted') score += 15;\n      if (flag.type === 'no_personal_pronouns') score += 10;\n    });\n    \n    // Extension detection\n    if (this.extensionDetections.length > 0) score += 50;\n    \n    // Clipboard signals\n    const largePastes = this.clipboardEvents.filter(e => e.isLargePaste);\n    score += largePastes.length * 20;\n    \n    // Focus signals\n    const suspiciousSwitches = this.focusEvents.filter(e => \n      e.awayDuration > 5000 && e.awayDuration < 60000\n    );\n    score += suspiciousSwitches.length * 15;\n    \n    return Math.min(100, score);\n  }\n  \n  flagSuspiciousActivity(type, data) {\n    this.suspiciousActivities.push({\n      type,\n      data,\n      timestamp: Date.now()\n    });\n    \n    // Optional: Send to server immediately\n    // this.reportToServer('suspicious_activity', { type, data });\n  }\n  \n  getFullReport() {\n    return {\n      extensionDetections: this.extensionDetections,\n      clipboardEvents: this.clipboardEvents,\n      focusEvents: this.focusEvents,\n      suspiciousActivities: this.suspiciousActivities,\n      answerTimings: this.answerTimings\n    };\n  }\n}"
+  }
+}

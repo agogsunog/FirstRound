@@ -1,0 +1,19 @@
+query GetAssessments {
+  assessments(
+    where: { status: { eq: "published" } }
+    orderBy: { createdAt: DESC }
+  ) {
+    id
+    title
+    role
+    track
+    seniority
+    experience
+    timeMinutes
+    description
+    skills
+    passThreshold
+    createdAt
+  }
+}
+

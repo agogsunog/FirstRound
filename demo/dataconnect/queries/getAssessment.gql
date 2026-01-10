@@ -1,0 +1,31 @@
+query GetAssessment($id: String!) {
+  assessment(id: $id) {
+    id
+    title
+    role
+    track
+    seniority
+    experience
+    timeMinutes
+    description
+    skills
+    passThreshold
+    createdAt
+  }
+}
+
+query GetAssessmentQuestions($assessmentId: String!) {
+  questions(
+    where: { assessmentId: { eq: $assessmentId } }
+    orderBy: { orderIndex: ASC }
+  ) {
+    id
+    type
+    content
+    options
+    starterCode
+    language
+    points
+    orderIndex
+  }
+}

@@ -1,0 +1,100 @@
+# Firebase Data Connect GraphQL Schema
+# Generated from Prisma schema for ScreenFlow
+# Note: Primary keys and relationships are inferred from database schema
+
+type Assessment @table(name: "assessments") {
+  id: String!
+  title: String!
+  role: String!
+  track: String!
+  seniority: String!
+  experience: String!
+  timeMinutes: Int!
+  description: String!
+  skills: [String!]!
+  status: String!
+  passThreshold: Float!
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+}
+
+type Question @table(name: "questions") {
+  id: String!
+  assessmentId: String!
+  type: String!
+  content: String!
+  options: String
+  correctAnswer: String
+  rubric: String
+  keyPoints: [String!]!
+  starterCode: String
+  language: String
+  points: Int!
+  orderIndex: Int!
+  createdAt: Timestamp!
+}
+
+type Candidate @table(name: "candidates") {
+  id: String!
+  assessmentId: String!
+  name: String!
+  email: String!
+  phone: String!
+  accessToken: String!
+  status: String!
+  startedAt: Timestamp
+  submittedAt: Timestamp
+  timeRemaining: Int
+  ipAddress: String
+  userAgent: String
+  createdAt: Timestamp!
+}
+
+type Response @table(name: "responses") {
+  id: String!
+  candidateId: String!
+  questionId: String!
+  answer: String
+  codeSubmission: String
+  language: String
+  createdAt: Timestamp!
+  updatedAt: Timestamp!
+}
+
+type Report @table(name: "reports") {
+  id: String!
+  candidateId: String!
+  mcqScore: Float!
+  mcqTotal: Int!
+  shortAnswerScore: Float!
+  shortAnswerTotal: Int!
+  codingScore: Float!
+  codingTotal: Int!
+  overallScore: Float!
+  percentage: Float!
+  passed: Boolean!
+  grade: String!
+  questionScores: String!
+  aiFeedback: String
+  generatedAt: Timestamp!
+}
+
+type Admin @table(name: "admins") {
+  id: String!
+  email: String!
+  passwordHash: String!
+  name: String!
+  createdAt: Timestamp!
+  lastLoginAt: Timestamp
+}
+
+type AuditLog @table(name: "audit_logs") {
+  id: String!
+  action: String!
+  entityType: String
+  entityId: String
+  details: String
+  userId: String
+  ipAddress: String
+  createdAt: Timestamp!
+}

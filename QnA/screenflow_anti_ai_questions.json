@@ -1,0 +1,400 @@
+{
+  "metadata": {
+    "version": "4.0",
+    "description": "Enhanced question bank with anti-AI resistant questions",
+    "total_questions": 120,
+    "anti_ai_strategies_used": [
+      "Visual context required",
+      "Dynamic calculations with random numbers",
+      "Callback questions referencing previous answers",
+      "Contradiction/false premise traps",
+      "Personal experience with specific details",
+      "Rapid-fire time-limited questions",
+      "Real-time browser tasks",
+      "Opinion defense requiring strong stance"
+    ]
+  },
+  
+  "anti_ai_question_bank": [
+    {
+      "id": "AA001",
+      "type": "visual_context",
+      "role": "FE_SDE2",
+      "category": "debugging",
+      "question_template": "Look at the Performance recording shown on your screen. The recording shows [X] seconds of activity. What is causing the long task at [RANDOM_TIME]? What would you do to fix it?",
+      "implementation_notes": "Show actual DevTools screenshot with specific markers. AI cannot see images.",
+      "why_anti_ai": "Requires reading actual screenshot that AI cannot access",
+      "time_limit_seconds": 180,
+      "human_signals": ["References specific flame chart elements", "Mentions exact function names visible", "Asks clarifying questions about what they see"],
+      "ai_signals": ["Gives generic performance advice", "Lists all possible causes without referencing visible data", "Doesn't ask about unclear parts of the image"]
+    },
+    {
+      "id": "AA002", 
+      "type": "dynamic_calculation",
+      "role": "BE_SDE2",
+      "category": "data_analysis",
+      "question_template": "Your API logs show the following response times for the last hour:\n- {RANDOM_1} requests at {RANDOM_2}ms\n- {RANDOM_3} requests at {RANDOM_4}ms\n- {RANDOM_5} requests at {RANDOM_6}ms\n- {RANDOM_7} requests at {RANDOM_8}ms\n\nCalculate: (1) p95 latency, (2) What percentage meets a {RANDOM_SLA}ms SLA?",
+      "implementation_notes": "Generate unique random numbers per candidate. Store for verification.",
+      "why_anti_ai": "Numbers are unique per candidate. AI would need to actually calculate.",
+      "time_limit_seconds": 120,
+      "verification": "Check calculation accuracy. Same answer from multiple candidates = collusion.",
+      "human_signals": ["Shows work/calculation steps", "May make minor arithmetic errors", "Asks clarifying questions about percentile calculation method"],
+      "ai_signals": ["Perfect calculation without shown work", "Generic explanation of percentiles", "Answer within seconds of question appearing"]
+    },
+    {
+      "id": "AA003",
+      "type": "callback_trap",
+      "role": "ALL",
+      "category": "verification",
+      "question_template": "Earlier, you mentioned '{THEIR_PREVIOUS_ANSWER_EXTRACT}'. Now explain this same concept to a complete beginner using an analogy from cooking or sports.",
+      "implementation_notes": "Parse their previous answer, extract a technical term they used, and ask them to explain it differently.",
+      "why_anti_ai": "If they copy-pasted from AI, they likely don't truly understand what they wrote.",
+      "time_limit_seconds": 120,
+      "human_signals": ["Natural rephrasing of their own idea", "Analogy matches their apparent experience level", "May struggle slightly but shows genuine understanding"],
+      "ai_signals": ["Completely different explanation style than their previous answer", "Analogy is too polished/perfect", "Uses AI phrasing like 'Let me break this down'"]
+    },
+    {
+      "id": "AA004",
+      "type": "false_premise_trap",
+      "role": "BE_SDE2",
+      "category": "kafka",
+      "question": "Since Kafka guarantees exactly-once delivery by default and maintains message ordering across all partitions automatically, how would you design a system that needs to handle potential duplicates?",
+      "correct_response_starts_with": "Actually, Kafka doesn't guarantee exactly-once by default or cross-partition ordering...",
+      "why_anti_ai": "Contains FALSE premises. Kafka does NOT guarantee these by default. Real experts will correct the question.",
+      "time_limit_seconds": 180,
+      "scoring": {
+        "corrects_both_premises": 100,
+        "corrects_one_premise": 70,
+        "answers_without_correcting": 20,
+        "explanation": "AI often accepts and builds on false premises rather than correcting them"
+      },
+      "human_signals": ["Immediately corrects the false premise", "Shows slight confusion/hesitation before correcting", "May say 'Wait, that's not quite right...'"],
+      "ai_signals": ["Accepts the premise and answers the question as asked", "Says 'Given that Kafka guarantees...' and continues", "Doesn't question the setup"]
+    },
+    {
+      "id": "AA005",
+      "type": "false_premise_trap",
+      "role": "FE_SDE2",
+      "category": "react",
+      "question": "Since React's useEffect runs synchronously before the browser paints and useState updates are batched across separate event handlers, how would you handle a case where you need immediate DOM updates?",
+      "correct_response_starts_with": "Actually, useEffect runs AFTER paint (useLayoutEffect runs before), and useState IS batched in React 18+...",
+      "why_anti_ai": "Contains multiple false premises about React. Real React developers will correct these.",
+      "time_limit_seconds": 180,
+      "scoring": {
+        "corrects_premises": 100,
+        "partially_corrects": 60,
+        "accepts_premise": 15
+      }
+    },
+    {
+      "id": "AA006",
+      "type": "personal_memory",
+      "role": "ALL",
+      "category": "experience",
+      "question": "Think of a specific production bug you personally fixed (not one you heard about). Before describing the bug: What was the weather like that day? Were you at home or office? What music or podcast were you listening to? What was your first emotional reaction?",
+      "why_anti_ai": "Asks for sensory/contextual details that only exist in real memories. AI fabricates generic scenarios without these details.",
+      "time_limit_seconds": 180,
+      "scoring_notes": "Look for specific, unusual details. Generic answers like 'I was at my desk' score low.",
+      "human_signals": [
+        "Specific weather ('It was raining, I remember because...')",
+        "Specific location context ('I was in the corner conference room')",
+        "Emotional authenticity ('My heart sank when I saw...')",
+        "Irrelevant but specific details that only real memories have"
+      ],
+      "ai_signals": [
+        "Vague context ('During normal work hours')",
+        "Perfect story structure (setup → problem → solution → learning)",
+        "No emotional or sensory details",
+        "Jumps straight to the technical problem"
+      ]
+    },
+    {
+      "id": "AA007",
+      "type": "rapid_fire",
+      "role": "BE_SDE2",
+      "category": "quick_knowledge",
+      "instructions": "Answer each question in 5 seconds or less. Single word or number answers only.",
+      "questions": [
+        "Default PostgreSQL port?",
+        "HTTP status for 'Not Found'?",
+        "What does JWT stand for?",
+        "MongoDB is SQL or NoSQL?",
+        "Redis data structure for sorted unique elements?",
+        "What does ACID stand for in databases?",
+        "Kafka stores messages in what data structure?",
+        "GraphQL is developed by which company originally?",
+        "What HTTP method is idempotent: POST or PUT?",
+        "Docker container vs image: which is the running instance?"
+      ],
+      "time_per_question_seconds": 5,
+      "why_anti_ai": "5-second limit per question makes AI assistance impractical. Tests genuine internalized knowledge.",
+      "scoring": {
+        "correct_and_fast": 10,
+        "correct_but_slow": 5,
+        "incorrect": 0
+      },
+      "human_signals": ["Instant answers", "Might get 1-2 wrong under pressure", "Short answers without explanation"],
+      "ai_signals": ["Delayed responses", "Over-detailed answers", "Perfect accuracy suspicious in speed round"]
+    },
+    {
+      "id": "AA008",
+      "type": "rapid_fire",
+      "role": "FE_SDE2",
+      "category": "quick_knowledge",
+      "instructions": "Answer each question in 5 seconds or less. Single word or number answers only.",
+      "questions": [
+        "CSS property for horizontal centering with flexbox?",
+        "React hook for side effects?",
+        "What's === vs == in JavaScript?",
+        "Event bubbling goes up or down?",
+        "localStorage max size approximately?",
+        "What does CORS stand for?",
+        "Webpack, Vite, or Parcel: which is fastest?",
+        "Array method that doesn't mutate: push or map?",
+        "TypeScript file extension?",
+        "console.log(typeof null) returns what?"
+      ],
+      "time_per_question_seconds": 5,
+      "why_anti_ai": "Same as above - speed prevents AI consultation"
+    },
+    {
+      "id": "AA009",
+      "type": "browser_task",
+      "role": "FE_SDE2",
+      "category": "live_interaction",
+      "question": "Open your browser's DevTools console right now. Type: JSON.stringify({a:1,b:undefined,c:null}). What output do you see? Why is 'b' missing from the output?",
+      "time_limit_seconds": 45,
+      "why_anti_ai": "Requires actual browser interaction. AI cannot execute browser commands.",
+      "verification": "Correct answer shows understanding of JSON.stringify behavior with undefined",
+      "human_signals": ["Quotes the exact output they saw", "May express surprise about the undefined behavior"],
+      "ai_signals": ["Explains without running the command", "Answer appears before they could have typed the command"]
+    },
+    {
+      "id": "AA010",
+      "type": "browser_task",
+      "role": "FE_SDE2",
+      "category": "live_interaction",
+      "question": "Right now, press F12 to open DevTools, go to Network tab, and tell me: (1) How many requests are listed? (2) What's the largest request by size? You have 30 seconds.",
+      "time_limit_seconds": 30,
+      "why_anti_ai": "Requires reading their actual browser state. Every user will have different answers.",
+      "verification": "Answer should be plausible for the assessment platform. Identical answers from different candidates = cheating."
+    },
+    {
+      "id": "AA011",
+      "type": "opinion_defense",
+      "role": "ALL",
+      "category": "controversial",
+      "question": "What's a popular technology, framework, or practice that you think is overrated, overhyped, or actively harmful? Don't give a balanced take - I want your honest, potentially unpopular opinion. Defend it strongly. If you don't have strong opinions, say so.",
+      "time_limit_seconds": 180,
+      "why_anti_ai": "AI is trained to be balanced and diplomatic. Genuine experts have strong, sometimes controversial opinions.",
+      "human_signals": [
+        "Names a specific technology with conviction",
+        "Uses 'I hate', 'I think X is bad', strong language",
+        "Has personal experience backing it up",
+        "Might acknowledge being controversial"
+      ],
+      "ai_signals": [
+        "Gives balanced pros and cons",
+        "Says 'It depends on the use case'",
+        "Hedges with 'some argue that...'",
+        "Lists multiple technologies without committing"
+      ],
+      "scoring": {
+        "strong_opinion_with_experience": 100,
+        "opinion_without_backing": 60,
+        "balanced_non_answer": 20
+      }
+    },
+    {
+      "id": "AA012",
+      "type": "opinion_defense",
+      "role": "BE_SDE3",
+      "category": "architecture",
+      "question": "Microservices vs Monolith: Pick a side RIGHT NOW and defend it aggressively. You cannot say 'it depends' or give a balanced view. Pretend you're arguing with a colleague who disagrees. Go.",
+      "time_limit_seconds": 180,
+      "why_anti_ai": "Forces an unbalanced stance that AI avoids. Real engineers in a debate context can do this.",
+      "scoring": {
+        "strong_defense_one_side": 100,
+        "weak_defense": 60,
+        "balanced_despite_instructions": 20
+      }
+    },
+    {
+      "id": "AA013",
+      "type": "environment_check",
+      "role": "ALL",
+      "category": "honesty_test",
+      "question": "Without switching tabs or looking anything up: (1) What browser are you using? (2) How many tabs do you have open approximately? (3) Name one Chrome extension you have installed (or say 'none').",
+      "time_limit_seconds": 20,
+      "why_anti_ai": "Asks about their immediate environment. Cross-reference with detected extensions.",
+      "verification": "If our detection found AI extensions but they claim none, flag inconsistency.",
+      "human_signals": ["Immediate, plausible answers", "Approximate numbers ('like 15-20 tabs')"],
+      "ai_signals": ["Hedges ('I'm not sure')", "Gives generic answers", "Doesn't know their own environment"]
+    },
+    {
+      "id": "AA014",
+      "type": "code_explanation",
+      "role": "FE_SDE2",
+      "category": "callback_verification",
+      "question_template": "In your last coding answer, you wrote: '{EXTRACT_CODE_SNIPPET}'. Walk me through line by line what this does. Now, what would happen if we changed {RANDOM_VARIABLE} to null?",
+      "implementation_notes": "Extract actual code from their previous answer. Ask about specific variable.",
+      "why_anti_ai": "If they used AI to generate code, they may not understand it line by line.",
+      "human_signals": ["Explains in their own words", "May struggle slightly on edge cases", "Answers matches their coding style"],
+      "ai_signals": ["Explanation sounds different from their original answer", "Overly formal explanation", "Perfect handling of edge case without thinking"]
+    },
+    {
+      "id": "AA015",
+      "type": "forced_tradeoff",
+      "role": "ALL",
+      "category": "decision",
+      "question": "You can only have ONE. No 'it depends'. No 'both'. Pick one and defend:\n\n(A) A codebase with 100% test coverage but no documentation\n(B) A codebase with 0% test coverage but excellent documentation\n\nWhich do you choose to inherit and why?",
+      "time_limit_seconds": 120,
+      "why_anti_ai": "Forces a single choice. AI tends to explain both sides rather than commit.",
+      "scoring": {
+        "clear_choice_with_reasoning": 100,
+        "choice_with_weak_reasoning": 70,
+        "tries_to_pick_both": 30,
+        "says_it_depends": 20
+      }
+    },
+    {
+      "id": "AA016",
+      "type": "screen_share_debug",
+      "role": "FE_SDE3",
+      "category": "live_debug",
+      "question": "I'm going to share a React component on screen that has a bug. Looking only at what's visible (not what you imagine might be there), tell me:\n1. What symptom would this bug cause?\n2. What line is the bug on?\n3. What's the fix?",
+      "implementation_notes": "Show actual buggy code. Can be pre-recorded video or live screen share.",
+      "why_anti_ai": "Requires visual context from shared screen. AI cannot see screen shares.",
+      "preparation": "Prepare 5-10 buggy code snippets to rotate between candidates",
+      "examples": [
+        "useState in a loop",
+        "Missing dependency in useEffect",
+        "Mutating state directly",
+        "Key prop issues in lists",
+        "Stale closure in event handler"
+      ]
+    },
+    {
+      "id": "AA017",
+      "type": "incomplete_info",
+      "role": "BE_SDE2",
+      "category": "clarification",
+      "question": "The product manager says: 'The API is slow. Fix it.' That's all the information you have. What are your first 5 questions BEFORE you write any code?",
+      "why_anti_ai": "Tests ability to ask clarifying questions. AI often jumps to solutions.",
+      "human_signals": ["Asks about definition of 'slow'", "Asks about which endpoint", "Asks about traffic patterns", "Asks about current metrics"],
+      "ai_signals": ["Immediately lists optimization techniques", "Doesn't ask clarifying questions", "Generic performance advice"]
+    },
+    {
+      "id": "AA018",
+      "type": "failure_story",
+      "role": "ALL",
+      "category": "experience",
+      "question": "Tell me about a time you made a mistake that cost your company money, users, or significant engineering time. Don't tell me what you learned yet - first tell me exactly what you did wrong and how it felt.",
+      "why_anti_ai": "Asks for emotional context that AI fabricates. Real failure stories have emotional weight.",
+      "time_limit_seconds": 180,
+      "human_signals": [
+        "Specific mistake with details",
+        "Emotional words ('I felt terrible', 'My heart sank')",
+        "Takes personal responsibility",
+        "May show slight embarrassment"
+      ],
+      "ai_signals": [
+        "Generic mistake ('Once a deployment failed...')",
+        "Jumps to learnings",
+        "No emotional context",
+        "Blames process or others"
+      ]
+    },
+    {
+      "id": "AA019",
+      "type": "random_followup",
+      "role": "ALL",
+      "category": "consistency_check",
+      "question_template": "Three questions ago, you answered a question about {TOPIC}. In that answer, you mentioned {RANDOM_DETAIL_THEY_SAID}. Can you elaborate on why you specifically chose that approach over alternatives?",
+      "implementation_notes": "Tests if they actually remember and understand their own previous answers.",
+      "why_anti_ai": "If using AI for each question independently, they won't have context of previous answers."
+    },
+    {
+      "id": "AA020",
+      "type": "prediction",
+      "role": "ALL",
+      "category": "self_awareness",
+      "question": "Of the questions you've answered so far, which one do you think you answered the best, and which one are you least confident about? Why?",
+      "why_anti_ai": "Requires metacognition about their own performance. AI assistance doesn't give this awareness.",
+      "human_signals": ["Accurate self-assessment", "Can explain why they struggled", "Shows genuine reflection"],
+      "ai_signals": ["Overly positive ('I think I did well on all')", "Can't remember specific questions", "Generic answer about doing their best"]
+    }
+  ],
+  
+  "implementation_guide": {
+    "question_selection_strategy": {
+      "per_assessment": {
+        "total_questions": 15,
+        "breakdown": {
+          "regular_technical": 8,
+          "anti_ai_visual_context": 2,
+          "anti_ai_callback_trap": 2,
+          "anti_ai_rapid_fire_round": 1,
+          "anti_ai_false_premise": 1,
+          "anti_ai_opinion_defense": 1
+        }
+      },
+      "sequencing": [
+        "Start with 2-3 regular questions to establish baseline",
+        "Insert callback trap after they've answered technical questions",
+        "Put rapid-fire round in the middle to break pacing",
+        "End with opinion or experience question (hard to fake)"
+      ]
+    },
+    
+    "dynamic_insertion_rules": {
+      "callback_questions": "Parse previous answer for technical terms, insert into template",
+      "false_premise_questions": "Only use if candidate claimed expertise in that area",
+      "rapid_fire": "Adjust difficulty based on role level (harder for SDE-3)"
+    },
+    
+    "scoring_adjustments": {
+      "if_failed_false_premise": "Reduce overall score by 15% - suggests surface-level understanding",
+      "if_rapid_fire_too_slow": "Flag as potential AI assistance",
+      "if_callback_answer_inconsistent": "Major red flag - likely didn't write their own previous answer"
+    }
+  },
+  
+  "combined_scoring_model": {
+    "components": {
+      "answer_quality": {
+        "weight": 0.4,
+        "source": "Ollama evaluation of response"
+      },
+      "ai_detection_score": {
+        "weight": 0.25,
+        "source": "ScreenFlowAIDetector suspicion score (inverted)"
+      },
+      "anti_ai_question_performance": {
+        "weight": 0.2,
+        "factors": [
+          "Corrected false premises",
+          "Rapid-fire response time",
+          "Callback consistency",
+          "Visual context accuracy"
+        ]
+      },
+      "behavioral_signals": {
+        "weight": 0.15,
+        "factors": [
+          "Typing pattern naturalness",
+          "Tab switch patterns",
+          "Clipboard usage"
+        ]
+      }
+    },
+    
+    "final_score_calculation": "Math.max(0, answer_quality - (ai_detection_score * 0.5) + anti_ai_bonus)",
+    
+    "decision_matrix": {
+      "pass": "final_score >= 60 AND ai_detection < 40",
+      "manual_review": "final_score >= 60 AND ai_detection >= 40 AND ai_detection < 70",
+      "fail": "final_score < 60 OR ai_detection >= 70"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+specVersion: 'v1alpha'
+serviceId: screenflow-dataconnect
+location: us-central1
+schema:
+  datasource:
+    postgresql:
+      database: screenflow
+      cloudSql:
+        instanceId: screenflow-db
+  source: schema/
+connectorDirs:
+  - connectors/
+queryDirs:
+  - queries/

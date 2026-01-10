@@ -1,0 +1,6 @@
+# Firebase Data Connect ignore patterns
+.dataconnect/
+node_modules/
+*.log
+.DS_Store
+

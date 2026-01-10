@@ -77,6 +77,17 @@ interface EvaluationResult {
   questionScores: QuestionScore[];
   grade: string;
   evaluationMode?: string;
+  cheating?: {
+    isCheater: boolean;
+    cheatingScore: number;
+    cheatingFlags: string[];
+    cheatingLogs: Array<{
+      type: string;
+      severity: string;
+      description: string;
+      detectedAt: string;
+    }>;
+  };
 }
 
 // Role options
@@ -131,6 +142,7 @@ export default function AssessmentApp() {
   const [submitting, setSubmitting] = useState(false);
   const [results, setResults] = useState<EvaluationResult | null>(null);
   const [dbConnected, setDbConnected] = useState<boolean | null>(null);
+  const [aiDetectionMetadata, setAiDetectionMetadata] = useState<Record<string, any>>({});
 
   // Check database connection on mount
   useEffect(() => {
@@ -165,6 +177,46 @@ export default function AssessmentApp() {
 
     return () => clearInterval(saveInterval);
   }, [step, accessToken, responses]);
+
+  // Initialize AI detection monitoring
+  useEffect(() => {
+    if (step !== 'assessment') return;
+
+    // Load AI detector script
+    const script = document.createElement('script');
+    script.src = '/ai-detector.js';
+    script.async = true;
+    document.body.appendChild(script);
+
+    script.onload = () => {
+      // @ts-ignore - ScreenFlowAIDetector is loaded from script
+      if (window.ScreenFlowAIDetector) {
+        // @ts-ignore
+        const detector = new window.ScreenFlowAIDetector();
+        detector.startMonitoring();
+        
+        // Store detector globally for access
+        (window as any).__screenflowDetector = detector;
+
+        // Track question changes
+        if (assessment && assessment.questions[currentQuestion]) {
+          const question = assessment.questions[currentQuestion];
+          detector.onQuestionStart(question.id, question.difficulty || 'medium');
+        }
+      }
+    };
+
+    return () => {
+      // @ts-ignore
+      if ((window as any).__screenflowDetector) {
+        // @ts-ignore
+        (window as any).__screenflowDetector.stopMonitoring();
+      }
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+  }, [step, assessment, currentQuestion]);
 
   const checkDatabaseConnection = async () => {
     try {
@@ -240,6 +292,14 @@ export default function AssessmentApp() {
       setAccessToken(token);
       setTimeRemaining(time);
 
+      // Initialize cheating detection
+      if (typeof window !== 'undefined') {
+        const { cheatingDetector } = await import('@/lib/cheating-detector');
+        cheatingDetector.setAccessToken(token);
+        cheatingDetector.reset();
+        cheatingDetector.initialize();
+      }
+
       // Fetch assessment
       const assessmentRes = await fetch(`/api/assessments/${candidate.role}`);
       if (!assessmentRes.ok) {
@@ -293,6 +353,34 @@ export default function AssessmentApp() {
 
     setSubmitting(true);
 
+    // Collect AI detection metadata from browser
+    const metadata: Record<string, any> = {};
+    // @ts-ignore
+    if ((window as any).__screenflowDetector && assessment) {
+      // @ts-ignore
+      const detector = (window as any).__screenflowDetector;
+      
+      for (const question of assessment.questions) {
+        const report = detector.onAnswerSubmit(
+          responses[question.id]?.answer || responses[question.id]?.code || ''
+        );
+        
+        if (report && !report.error) {
+          metadata[question.id] = {
+            typingPattern: report.typingAnalysis,
+            timing: report.timing,
+            browserEvents: {
+              tabSwitches: report.focusEvents?.filter((e: any) => e.awayDuration > 5000).length || 0,
+              largePastes: report.clipboardEvents?.filter((e: any) => e.isLargePaste).length || 0,
+              extensionsDetected: report.extensionDetections?.length || 0,
+            },
+            suspicionScore: report.suspicionScore,
+            flags: report.flags,
+          };
+        }
+      }
+    }
+
     try {
       // Save final progress
       await saveProgress();
@@ -304,6 +392,7 @@ export default function AssessmentApp() {
         body: JSON.stringify({
           accessToken,
           responses,
+          aiDetectionMetadata: metadata, // Include browser-side detection data
         }),
       });
 
@@ -847,6 +936,28 @@ function ResultsStep({
           <p className="text-slate-600">
             Thank you, {candidate.name}. Here are your results.
           </p>
+          
+          {/* Cheating Warning */}
+          {results.cheating && results.cheating.isCheater && (
+            <div className="mt-4 p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+              <div className="flex items-center gap-2 text-red-800 font-semibold mb-2">
+                <AlertTriangle className="w-5 h-5" />
+                <span>CHEATING DETECTED</span>
+              </div>
+              <p className="text-sm text-red-700 mb-2">
+                Multiple cheating indicators were detected during your assessment:
+              </p>
+              <ul className="text-sm text-red-700 list-disc list-inside space-y-1">
+                {results.cheating.cheatingFlags.map((flag, i) => (
+                  <li key={i} className="capitalize">{flag.replace('_', ' ')}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-red-600 mt-2">
+                Cheating Score: {results.cheating.cheatingScore.toFixed(1)}/100
+              </p>
+            </div>
+          )}
+
           {results.evaluationMode && (
             <p className="text-sm text-slate-500 mt-2">
               Evaluated using: {results.evaluationMode === 'ai' ? 'AI-powered grading' : 'Keyword-based grading'}
@@ -942,6 +1053,20 @@ function ResultsStep({
                   <p className="text-sm text-slate-700">{q.answer || 'No answer provided'}</p>
                 )}
               </div>
+
+              {/* AI Detection Warning */}
+              {q.aiDetection && q.aiDetection.isLikelyAI && (
+                <div className="mb-4 p-3 bg-red-100 border-2 border-red-400 rounded-lg">
+                  <div className="flex items-center gap-2 text-red-800 font-semibold mb-1">
+                    <AlertTriangle className="w-4 h-4" />
+                    <span>🚨 AI-GENERATED CONTENT DETECTED</span>
+                  </div>
+                  <p className="text-xs text-red-700">
+                    Confidence: {Math.round(q.aiDetection.confidence * 100)}% | 
+                    Penalty Applied: {Math.round(q.aiDetection.penalty * 100)}%
+                  </p>
+                </div>
+              )}
 
               {/* Feedback */}
               <div className={`rounded-xl p-4 ${

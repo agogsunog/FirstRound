@@ -1,0 +1,111 @@
+{
+  "metadata": {
+    "version": "2.0",
+    "created_for": "ScreenFlow - Technical Assessment Platform",
+    "purpose": "Enhanced training dataset with robust questions and evaluation rubrics",
+    "total_questions": 60,
+    "enhancements": [
+      "Expanded question bank (30 → 60 questions)",
+      "Enhanced evaluation rubrics with detailed criteria",
+      "Training examples with sample responses",
+      "Improved anti-gaming patterns",
+      "More scenario-based questions"
+    ]
+  },
+  "training_examples": {
+    "short_answer_examples": [
+      {
+        "question_id": "FE_SDE2_001",
+        "question": "Your React e-commerce app's product listing page takes 8 seconds to become interactive. The page shows 50 products with images, prices, and 'Add to Cart' buttons. Users are complaining they click 'Add to Cart' but nothing happens for several seconds. Describe your debugging approach and potential fixes, prioritizing by impact.",
+        "sample_responses": {
+          "excellent": {
+            "response": "First, I'd use React DevTools Profiler to identify which components are causing the delay. I'd check the Network tab to see if there are blocking API calls. The 8-second TTI suggests either a large bundle size or hydration issues. I'd prioritize: 1) Code splitting with React.lazy() for routes, 2) Image optimization with lazy loading and srcset, 3) Virtualization with react-window for the product list, 4) Debouncing the 'Add to Cart' handler. I'd also check if there are unnecessary re-renders using React.memo and useCallback.",
+            "score_breakdown": {
+              "accuracy": 38,
+              "completeness": 28,
+              "clarity": 18,
+              "examples": 9,
+              "total": 93
+            },
+            "feedback": "Excellent response showing deep understanding of React performance optimization. Mentions specific tools (DevTools Profiler), prioritizes fixes correctly, and provides concrete solutions."
+          },
+          "good": {
+            "response": "I would check the bundle size and use code splitting. Also optimize images and maybe use virtualization. The Add to Cart issue might be due to slow API calls.",
+            "score_breakdown": {
+              "accuracy": 25,
+              "completeness": 18,
+              "clarity": 12,
+              "examples": 5,
+              "total": 60
+            },
+            "feedback": "Good start but lacks depth. Missing specific tools, prioritization, and detailed solutions. Needs more technical specifics."
+          },
+          "poor": {
+            "response": "I would optimize the code and make it faster. Maybe use better libraries.",
+            "score_breakdown": {
+              "accuracy": 8,
+              "completeness": 5,
+              "clarity": 4,
+              "examples": 0,
+              "total": 17
+            },
+            "feedback": "Too vague and generic. No specific solutions, tools, or prioritization. Shows lack of practical experience."
+          },
+          "ai_generated": {
+            "response": "It's worth noting that React performance optimization is a comprehensive approach that requires delving into multiple aspects of the application architecture. Furthermore, one must consider the intricate relationship between bundle size, component rendering, and network latency. In conclusion, a holistic strategy encompassing code splitting, image optimization, and virtualization would be most effective.",
+            "score_breakdown": {
+              "accuracy": 15,
+              "completeness": 10,
+              "clarity": 8,
+              "examples": 2,
+              "ai_penalty": -30,
+              "total": 5
+            },
+            "feedback": "Detected as AI-generated: Uses filler phrases ('it's worth noting', 'delving into', 'furthermore', 'in conclusion'), overly formal structure, lacks specific technical details. Score penalized by 30%."
+          }
+        }
+      }
+    ],
+    "coding_examples": [
+      {
+        "question_id": "FE_SDE2_005",
+        "question": "Implement a custom React hook `useDebounce(value, delay)` that debounces a value. This is commonly used for search inputs to avoid making API calls on every keystroke.",
+        "sample_responses": {
+          "excellent": {
+            "code": "function useDebounce(value, delay) {\n  const [debouncedValue, setDebouncedValue] = useState(value);\n  \n  useEffect(() => {\n    const timer = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delay);\n    \n    return () => clearTimeout(timer);\n  }, [value, delay]);\n  \n  return debouncedValue;\n}",
+            "score_breakdown": {
+              "correctness": 38,
+              "code_quality": 24,
+              "best_practices": 19,
+              "efficiency": 14,
+              "total": 95
+            },
+            "feedback": "Perfect implementation. Correctly uses useState and useEffect, proper cleanup, handles dependencies correctly. Clean and readable."
+          },
+          "good": {
+            "code": "function useDebounce(value, delay) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    setTimeout(() => setDebounced(value), delay);\n  }, [value]);\n  return debounced;\n}",
+            "score_breakdown": {
+              "correctness": 30,
+              "code_quality": 18,
+              "best_practices": 12,
+              "efficiency": 10,
+              "total": 70
+            },
+            "feedback": "Works but missing cleanup function. Will cause memory leaks if component unmounts or value changes quickly. Missing delay in dependency array."
+          },
+          "poor": {
+            "code": "function useDebounce(value, delay) {\n  return value;\n}",
+            "score_breakdown": {
+              "correctness": 0,
+              "code_quality": 5,
+              "best_practices": 0,
+              "efficiency": 0,
+              "total": 5
+            },
+            "feedback": "Doesn't implement debouncing at all. Just returns the value unchanged."
+          }
+        }
+      }
+    ]
+  },
+  "enhanced_questions": []

@@ -1,0 +1,162 @@
+// Prisma Schema for ScreenFlow
+// Production-ready database schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Assessment definitions
+model Assessment {
+  id                String       @id @default(uuid())
+  title             String
+  role              String       // fe-sde2, fe-sde3, be-sde2, be-sde3
+  track             String       // frontend, backend
+  seniority         String       // mid, senior
+  experience        String
+  timeMinutes       Int
+  description       String
+  skills            String[]
+  status            String       @default("published") // draft, published, archived
+  passThreshold     Float        @default(60)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  questions         Question[]
+  candidates        Candidate[]
+
+  @@index([role])
+  @@index([status])
+}
+
+// Questions for assessments
+model Question {
+  id            String     @id @default(uuid())
+  assessmentId  String
+  type          String     // mcq, short_answer, coding
+  content       String
+  options       Json?      // For MCQ: [{id, text, isCorrect}]
+  correctAnswer String?    // For MCQ
+  rubric        String?    // For short answer grading
+  keyPoints     String[]   // Keywords for evaluation
+  starterCode   String?    // For coding
+  language      String?    // javascript, python
+  points        Int        @default(10)
+  orderIndex    Int
+  createdAt     DateTime   @default(now())
+
+  assessment    Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  responses     Response[]
+
+  @@index([assessmentId])
+}
+
+
+// Candidates taking assessments
+model Candidate {
+  id              String     @id @default(uuid())
+  assessmentId    String
+  name            String
+  email           String
+  phone           String
+  accessToken     String     @unique
+  status          String     @default("not_started") // not_started, in_progress, submitted, evaluated
+  startedAt       DateTime?
+  submittedAt     DateTime?
+  timeRemaining   Int?
+  ipAddress       String?
+  userAgent       String?
+  // Cheating detection fields
+  isCheater       Boolean    @default(false)
+  cheatingFlags   String[]   @default([]) // Array of cheating flags: "ai_detected", "copy_paste", "tab_switch", "extension_detected", "suspicious_behavior"
+  cheatingScore   Float      @default(0) // 0-100, higher = more likely cheater
+  createdAt       DateTime   @default(now())
+
+  assessment      Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  responses       Response[]
+  report          Report?
+  cheatingLogs    CheatingLog[]
+
+  @@unique([assessmentId, email])
+  @@index([accessToken])
+  @@index([email])
+  @@index([isCheater])
+  @@index([cheatingScore])
+}
+
+// Candidate responses to questions
+model Response {
+  id              String     @id @default(uuid())
+  candidateId     String
+  questionId      String
+  answer          String?
+  codeSubmission  String?
+  language        String?
+  // Cheating detection per response
+  aiDetected      Boolean    @default(false)
+  aiConfidence    Float?     // 0-100
+  cheatingFlags   String[]   @default([]) // Response-specific flags
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  candidate       Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  question        Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, questionId])
+  @@index([candidateId])
+  @@index([aiDetected])
+}
+
+// Evaluation reports
+model Report {
+  id                  String     @id @default(uuid())
+  candidateId         String     @unique
+  mcqScore            Float
+  mcqTotal            Int
+  shortAnswerScore    Float
+  shortAnswerTotal    Int
+  codingScore         Float
+  codingTotal         Int
+  overallScore        Float
+  percentage          Float
+  passed              Boolean
+  grade               String
+  questionScores      Json       // Detailed scores per question
+  aiFeedback          Json?      // AI-generated feedback
+  generatedAt         DateTime   @default(now())
+
+  candidate           Candidate  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([passed])
+  @@index([generatedAt])
+}
+
+// Admin users
+model Admin {
+  id            String     @id @default(uuid())
+  email         String     @unique
+  passwordHash  String
+  name          String
+  createdAt     DateTime   @default(now())
+  lastLoginAt   DateTime?
+}
+
+// Audit log for tracking actions
+model AuditLog {
+  id          String     @id @default(uuid())
+  action      String
+  entityType  String?
+  entityId    String?
+  details     Json?
+  userId      String?
+  ipAddress   String?
+  createdAt   DateTime   @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}
+

@@ -1,0 +1,292 @@
+{
+  "additional_training_examples": [
+    {
+      "id": "LOGIC_FE_001",
+      "category": "FE_SDE2",
+      "type": "estimation_reasoning",
+      "question": "Your React app needs to display a sortable, filterable table with 100,000 rows. The PM says 'just use a table library.' Estimate the memory usage of rendering 100K rows in the DOM, and explain why this matters for your implementation choice.",
+      "what_this_tests": [
+        "Understanding of browser limitations",
+        "Estimation skills",
+        "DOM performance awareness",
+        "Ability to push back with data"
+      ],
+      "good_answer_example": {
+        "response": "Let me estimate:\n\nDIRECT DOM COST:\n- Each row might have 10 columns = 10 TD elements\n- Each cell has text node + maybe span for styling\n- Roughly 15-20 DOM nodes per row\n- 100K rows × 20 nodes = 2 million DOM nodes\n\nMEMORY ESTIMATE:\n- Each DOM node is roughly 1-2KB in memory (varies by browser)\n- 2M nodes × 1.5KB = ~3GB just for DOM\n- Plus JavaScript objects for React components\n- Plus event listeners if each row has click handlers\n\nWHY THIS MATTERS:\n1. Browsers become unresponsive above ~10K DOM nodes\n2. 3GB would crash mobile browsers and many laptops\n3. Initial render would take 10+ seconds\n4. Scroll would be extremely janky\n5. Sorting/filtering would require re-rendering millions of nodes\n\nWHAT I'D TELL THE PM:\n'A naive table implementation will crash the browser. We have two options:\n1. Pagination: Show 50-100 rows at a time. Simple, but users can't see all data at once.\n2. Virtualization: Only render visible rows (~20-30). Complex, but feels like all 100K rows exist.'\n\nI'd recommend virtualization with react-window because:\n- Memory stays constant (~500 DOM nodes regardless of data size)\n- Initial render is instant (only visible rows)\n- Scroll is smooth (browser only repaints small area)\n- Trade-off: More complex code, potential issues with dynamic row heights\n\nIf PM pushes back on complexity, I'd say: 'Without virtualization, this feature literally cannot work. It's not a nice-to-have.'",
+        "score": 92,
+        "scoring_rationale": {
+          "estimation": "Shows calculation methodology",
+          "understanding": "Knows why large DOM is problematic",
+          "communication": "Explains to PM in non-technical terms",
+          "solution": "Provides concrete alternatives"
+        }
+      },
+      "poor_answer_indicators": [
+        "Doesn't attempt estimation",
+        "Suggests just using a library without understanding why",
+        "No mention of virtualization",
+        "Underestimates the problem"
+      ]
+    },
+    {
+      "id": "LOGIC_FE_002",
+      "category": "FE_SDE3",
+      "type": "contradiction_resolution",
+      "question": "Two stakeholders have conflicting requirements. The designer says: 'The product images must be high-resolution (2000px) for brand quality.' The performance lead says: 'Images can't exceed 100KB for Core Web Vitals.' Your e-commerce page shows 20 product images. How do you satisfy both?",
+      "what_this_tests": [
+        "Handling conflicting requirements",
+        "Image optimization knowledge",
+        "Creative problem solving",
+        "Stakeholder communication"
+      ],
+      "good_answer_example": {
+        "response": "Both requirements are valid and can BOTH be satisfied. Here's how:\n\nTHE MATH PROBLEM:\n- 20 images × 100KB = 2MB total (acceptable)\n- 2000px high-res at 100KB is ~40:1 compression\n- JPEG can do this at quality 40-50 (too low)\n- We need smarter approaches\n\nSOLUTION 1: RESPONSIVE IMAGES\n```html\n<img \n  srcset=\"product-400.webp 400w, product-800.webp 800w, product-2000.webp 2000w\"\n  sizes=\"(max-width: 600px) 400px, (max-width: 1200px) 800px, 2000px\"\n/>\n```\n- Mobile gets 400px (20KB)\n- Tablet gets 800px (50KB)  \n- Desktop full-screen gets 2000px (150KB, over budget but acceptable for large screens)\n\nSOLUTION 2: LAZY LOADING + BLUR-UP\n- Initial load: Low-quality placeholder (5KB)\n- Visible images: Load full quality progressively\n- Below-fold images: Don't load until scroll\n- User sees 20 thumbnails (100KB total), full images load on-demand\n\nSOLUTION 3: MODERN FORMATS\n- WebP: 25-35% smaller than JPEG at same quality\n- AVIF: 50% smaller than JPEG (but limited browser support)\n- 2000px WebP at quality 80 ≈ 100-150KB\n\nMY RECOMMENDATION TO STAKEHOLDERS:\n\n'Designer: High-res images will be served to users on large screens and good connections. Brand quality preserved where it matters.\n\nPerformance lead: Mobile users get optimized images. Lazy loading means initial payload stays under 200KB. LCP image is prioritized.'\n\nMetrics I'd track:\n- LCP (should be under 2.5s)\n- Total image bytes per page by device type\n- User complaints about image quality (probably zero)\n\nThe dirty secret: Most users never see 2000px images because their screens are smaller. We serve high-res to the 5% who need it, optimized to the 95% who don't.",
+        "score": 94,
+        "scoring_rationale": {
+          "technical_depth": "Shows multiple valid solutions",
+          "stakeholder_management": "Addresses both concerns directly",
+          "math": "Does the calculations",
+          "pragmatism": "Notes that conflict is smaller than it appears"
+        }
+      }
+    },
+    {
+      "id": "LOGIC_BE_001",
+      "category": "BE_SDE2",
+      "type": "estimation_reasoning",
+      "question": "Your order service uses PostgreSQL. Currently 10K orders/day. The business expects 100x growth in 2 years (1M orders/day). At what point do you need to worry about database scaling, and what would you do first?",
+      "what_this_tests": [
+        "Capacity planning ability",
+        "Database scaling knowledge",
+        "Avoiding premature optimization",
+        "Growth trajectory thinking"
+      ],
+      "good_answer_example": {
+        "response": "Let me break down the growth and identify when intervention is needed:\n\nCURRENT STATE:\n- 10K orders/day = ~7 orders/minute = 0.1 orders/second\n- This is trivial for PostgreSQL. A single node handles 10K+ TPS.\n\nGROWTH TRAJECTORY (assuming linear):\n- Year 0: 10K/day (current)\n- Year 1: 100K/day (~1.2/second)\n- Year 2: 1M/day (~12/second)\n\nWHEN TO WORRY:\n\nWrites (orders created): Not worried even at 1M/day. 12 writes/second is nothing.\n\nReads (order lookups, dashboards, reports): This is where problems start.\n- If each order is queried 100x for tracking, support, analytics\n- 1M orders × 100 reads = 100M reads/day = 1200/second\n- At ~500K orders/day, I'd start monitoring query latency carefully\n\nData volume:\n- Average order row: ~2KB (with related line items, addresses)\n- 1M orders/day × 365 days × 2KB = ~730GB/year\n- After 2 years: ~1.5TB\n- This is large but manageable on single node with good indexing\n\nWHAT I'D DO AT EACH STAGE:\n\n10K-50K/day (NOW):\n- Nothing. Don't prematurely optimize.\n- Ensure proper indexing exists\n- Set up monitoring (query latency p99, connection count)\n\n50K-200K/day:\n- Add read replica for reporting/analytics queries\n- Implement caching for frequent lookups (order status)\n- Archive orders older than 2 years\n\n200K-500K/day:\n- Connection pooling (PgBouncer)\n- Query optimization based on slow query log\n- Consider separating OLTP (orders) from OLAP (analytics)\n\n500K-1M/day:\n- Likely need: Sharding by customer_id or region\n- Or: Move analytics to data warehouse (BigQuery, Redshift)\n- Read replicas per region if global\n\nWHAT I WOULDN'T DO:\n- Shard at 10K/day (massive over-engineering)\n- Switch to NoSQL just for scale (PostgreSQL scales fine for this)\n- Ignore it until it's on fire\n\nThe real answer: Measure first. My estimates assume average workload. If there's a crazy report that scans all orders, that changes everything.",
+        "score": 92,
+        "scoring_rationale": {
+          "estimation": "Shows clear calculation progression",
+          "staged_approach": "Different interventions at different scales",
+          "anti_premature_optimization": "Explicitly says what NOT to do now",
+          "measurement_mindset": "Emphasizes monitoring over guessing"
+        }
+      }
+    },
+    {
+      "id": "LOGIC_BE_002",
+      "category": "BE_SDE3",
+      "type": "contradiction_resolution",
+      "question": "The security team mandates: 'All API calls must be authenticated and logged with full request bodies.' The privacy team mandates: 'User PII (email, phone, address) must never be logged.' Your user profile API accepts and returns PII. How do you satisfy both requirements?",
+      "what_this_tests": [
+        "Handling conflicting compliance requirements",
+        "Security vs privacy trade-offs",
+        "Creative technical solutions",
+        "Working with cross-functional teams"
+      ],
+      "good_answer_example": {
+        "response": "Both requirements are valid and legally necessary. Here's how to satisfy both:\n\nUNDERSTANDING THE CONFLICT:\n- Security wants full logs for: audit trails, debugging, fraud detection\n- Privacy wants no PII in logs for: GDPR, CCPA, breach liability reduction\n- Both are legally required. We can't choose one over the other.\n\nSOLUTION: SELECTIVE REDACTION + REFERENCE LOGGING\n\n1. LOG STRUCTURE WITH REDACTION:\n```json\n{\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"request_id\": \"uuid-12345\",\n  \"user_id\": \"user-789\",\n  \"endpoint\": \"PUT /api/user/profile\",\n  \"request_body\": {\n    \"first_name\": \"[REDACTED]\",\n    \"email\": \"[REDACTED:email]\",\n    \"phone\": \"[REDACTED:phone]\",\n    \"preferences\": { \"newsletter\": true }  // Non-PII: logged\n  },\n  \"response_code\": 200,\n  \"latency_ms\": 45\n}\n```\n\n2. PII CLASSIFICATION SYSTEM:\n```java\n@PIIField(type = PIIType.EMAIL)\nprivate String email;\n\n@PIIField(type = PIIType.PHONE)  \nprivate String phone;\n\n// Non-PII fields logged normally\nprivate String timezone;\n```\n\nLogging framework automatically redacts @PIIField annotations.\n\n3. AUDIT TRAIL WITHOUT PII:\n- Log the user_id (not PII if properly pseudonymized)\n- Log what CHANGED ('email updated', 'address modified')\n- Don't log the values themselves\n- Security can see WHO did WHAT, WHEN\n- Privacy is protected because PII values aren't stored\n\n4. EMERGENCY ACCESS PROTOCOL:\nFor fraud/security investigations:\n- Separate, heavily restricted system can join logs with live database\n- Access requires two-person approval\n- All access is logged and audited\n- Satisfies security's need for investigation capability\n- Satisfies privacy's requirement that PII isn't in general logs\n\nCOMMUNICATION TO TEAMS:\n\n'Security: You get full audit trails with user actions, timestamps, and outcomes. For investigations, you can correlate with production database via the restricted protocol.\n\nPrivacy: PII never enters our logging pipeline. Even if logs are breached, PII isn't exposed. We've reduced breach liability significantly.'\n\nIMPLEMENTATION CHECKLIST:\n- [ ] Define PII field annotations\n- [ ] Update logging framework to respect annotations\n- [ ] Create investigation access protocol\n- [ ] Document what IS vs ISN'T logged\n- [ ] Get sign-off from both teams",
+        "score": 94,
+        "scoring_rationale": {
+          "both_requirements": "Addresses both without compromising either",
+          "technical_solution": "Concrete implementation approach",
+          "process_aware": "Includes governance and access controls",
+          "stakeholder_communication": "Shows how to explain to both teams"
+        }
+      }
+    },
+    {
+      "id": "LOGIC_FE_003",
+      "category": "FE_SDE2",
+      "type": "prioritization_under_constraint",
+      "question": "You have ONE DAY to improve your React app's Lighthouse performance score from 45 to 70. You've identified: 1) 2MB JavaScript bundle, 2) Unoptimized images (3MB total), 3) No caching headers, 4) Third-party scripts (analytics, chat widget) blocking render, 5) Large CSS file loaded synchronously. What's your action plan?",
+      "what_this_tests": [
+        "Time-constrained prioritization",
+        "Impact vs effort assessment",
+        "Lighthouse score understanding",
+        "Pragmatic optimization"
+      ],
+      "good_answer_example": {
+        "response": "ONE DAY means I can implement maybe 2-3 changes well. Let me prioritize by IMPACT on Lighthouse score:\n\nLIGHTHOUSE SCORING BREAKDOWN:\n- LCP (Largest Contentful Paint): 25%\n- TBT (Total Blocking Time): 30%\n- CLS (Cumulative Layout Shift): 15%\n- FCP, SI, TTI: 30%\n\nHIGHEST IMPACT ACTIONS:\n\n1. **THIRD-PARTY SCRIPTS - DO FIRST (2 hours)**\n   Impact: +15-20 points (affects TBT, FCP heavily)\n   ```html\n   <!-- Before: blocking -->\n   <script src=\"analytics.js\"></script>\n   \n   <!-- After: deferred -->\n   <script src=\"analytics.js\" defer></script>\n   <script src=\"chat.js\" async></script>\n   ```\n   Or load chat widget on user interaction only.\n   This is the biggest win for least effort.\n\n2. **IMAGES - DO SECOND (3 hours)**\n   Impact: +10-15 points (affects LCP if hero image)\n   - Add loading=\"lazy\" to below-fold images (5 minutes)\n   - Compress images with Squoosh/ImageOptim (1 hour)\n   - Convert to WebP (1 hour)\n   - Add explicit width/height to prevent CLS (30 min)\n   3MB → 500KB is realistic in 3 hours.\n\n3. **CSS ASYNC LOADING (1 hour)**\n   Impact: +5-10 points (affects FCP)\n   ```html\n   <link rel=\"preload\" href=\"styles.css\" as=\"style\" onload=\"this.rel='stylesheet'\">\n   ```\n   Or split critical CSS inline + rest async.\n\nWHAT I'D SKIP FOR NOW:\n\n**2MB BUNDLE - Skip** \nCode splitting is high impact but takes more than a day to do safely. Risk of breaking things. Save for next sprint.\n\n**CACHING HEADERS - Skip**\nHelps repeat visitors but Lighthouse tests fresh loads. Won't help the score much. 5 minute fix but low priority.\n\nMY 8-HOUR PLAN:\n- Hour 1-2: Third-party script optimization\n- Hour 3-5: Image optimization\n- Hour 6-7: CSS async loading\n- Hour 8: Testing and measuring\n\nEXPECTED RESULT: 45 → 72-78 points\n\nCritical insight: Lighthouse cares most about BLOCKING resources. The 2MB bundle matters, but if it loads async, it hurts TTI not FCP. Third-party scripts are usually the worst offenders because they block the main thread.",
+        "score": 90,
+        "scoring_rationale": {
+          "prioritization": "Clear ranking by impact",
+          "time_estimation": "Realistic hours for each task",
+          "skip_decisions": "Explicitly states what to skip and why",
+          "lighthouse_knowledge": "Understands scoring breakdown"
+        }
+      },
+      "poor_answer_indicators": [
+        "Tries to do all 5 items",
+        "Doesn't estimate time",
+        "Starts with bundle splitting (high effort)",
+        "Doesn't know what affects Lighthouse score",
+        "No mention of impact vs effort"
+      ]
+    },
+    {
+      "id": "LOGIC_BE_003",
+      "category": "BE_SDE2",
+      "type": "debugging_with_clues",
+      "question": "Your Kafka consumer processes fine for hours, then suddenly stops processing. Consumer group shows 0 lag (no pending messages). But users report orders aren't being fulfilled. Producer metrics show messages ARE being sent. Where do you look first?",
+      "what_this_tests": [
+        "Understanding Kafka semantics",
+        "Hypothesis formation from clues",
+        "Systematic debugging",
+        "Reading between the lines"
+      ],
+      "good_answer_example": {
+        "response": "This is a tricky one. The clues are contradictory:\n- 0 lag = consumer caught up OR consumer not assigned partitions\n- Producer sending = messages exist\n- Orders not fulfilled = consumer not processing\n\nHYPOTHESIS: Consumer is assigned to WRONG topic or lost partition assignment.\n\nDEBUGGING STEPS:\n\n1. **CHECK PARTITION ASSIGNMENT (first thing)**\n```bash\nkafka-consumer-groups.sh --describe --group order-consumer\n```\nLook for:\n- Are partitions assigned?\n- Is my consumer's client-id showing?\n- Is another consumer stealing partitions?\n\nIf partitions show 0 assigned → FOUND IT. Consumer lost assignment.\n\n2. **CHECK TOPIC NAME**\nPossible scenarios:\n- Producer: writes to `orders-prod`\n- Consumer: reads from `orders` (typo in config)\n- 0 lag because `orders` has no messages\n\n3. **CHECK CONSUMER LOGS**\n```\nWARN No partitions assigned\nINFO Rebalancing in progress\nERROR Failed to join group\n```\n\nCommon causes:\n- Session timeout → consumer removed from group\n- max.poll.interval exceeded → consumer kicked out\n- Deserialization error → consumer crashes, restarts, rebalances\n\n4. **CHECK MESSAGE FORMAT**\nIf producer changed message format:\n- Consumer might deserialize, fail silently, auto-commit offset\n- Lag = 0 but processing = 0\n- Check for deserialization errors in logs\n\n5. **CHECK AUTO-COMMIT BEHAVIOR**\n```\nenable.auto.commit=true\nauto.commit.interval.ms=5000\n```\nIf auto-commit is on, consumer might commit offsets BEFORE processing succeeds. Message counted as consumed but not actually processed.\n\nMOST LIKELY CAUSE:\nGiven 'works for hours, then stops':\n- Session timeout due to long GC pause or slow processing\n- Consumer kicked from group\n- Rebalance assigns partitions to another consumer (or none)\n- Lag shows 0 because NEW consumer has different offset view\n\nIMMEDIATE FIX: Restart consumer, watch partition assignment in logs.\n\nROOT CAUSE FIX: Depends on what we find, but likely:\n- Increase session.timeout.ms\n- Add monitoring for partition assignment count\n- Alert when assigned partitions drops to 0",
+        "score": 92,
+        "scoring_rationale": {
+          "hypothesis_quality": "Correctly identifies partition assignment as likely cause",
+          "clue_interpretation": "Understands that 0 lag can be misleading",
+          "systematic_approach": "Clear debugging steps",
+          "root_cause_focus": "Goes beyond immediate fix"
+        }
+      },
+      "poor_answer_indicators": [
+        "Says 'restart the consumer' as first action",
+        "Doesn't question the 0 lag metric",
+        "Focuses on producer side",
+        "Doesn't mention partition assignment",
+        "Generic 'check the logs' without specifics"
+      ]
+    },
+    {
+      "id": "LOGIC_FE_004",
+      "category": "FE_SDE3",
+      "type": "opinion_with_justification",
+      "question": "Hot take: 'React Server Components will make client-side state management libraries obsolete.' Do you agree or disagree? Defend your position with specific examples.",
+      "what_this_tests": [
+        "Understanding of modern React architecture",
+        "Ability to form and defend technical opinions",
+        "Depth of knowledge about state management",
+        "Nuanced thinking"
+      ],
+      "good_answer_example": {
+        "response": "I DISAGREE, but with nuance. RSC changes what goes WHERE, not whether client state exists.\n\nWHY PEOPLE THINK RSC KILLS CLIENT STATE:\n- Data fetching moves to server → no need for React Query/SWR\n- Heavy components rendered server-side → less client JS\n- Server can handle more logic → less client complexity\n\nWHY I DISAGREE:\n\n1. **INTERACTIVE STATE STILL NEEDS CLIENT**\n   RSC can't handle:\n   - Form input as user types\n   - Optimistic updates (show success before server confirms)\n   - Offline state\n   - Animations and transitions\n   - Real-time collaborative features\n   \n   Example: A shopping cart.\n   - RSC can render initial cart from database\n   - But 'add to cart' button needs instant feedback\n   - Cart count needs optimistic update\n   - This requires client state\n\n2. **STATE MANAGEMENT ≠ DATA FETCHING**\n   RSC replaces data fetching patterns, not state management.\n   - React Query's core value: caching, deduplication, refetching → RSC can handle\n   - Redux/Zustand's core value: cross-component state, complex UI state → RSC doesn't help\n\n   Example: A complex form wizard.\n   - 10 steps, validation, conditional logic\n   - Server rendering doesn't help here\n   - You still need form state library or local state\n\n3. **REAL-TIME DATA IS CLIENT-SIDE**\n   RSC is request-response. For WebSocket/real-time data:\n   - Server can't push to RSC\n   - Client component needs to manage connection\n   - Still need client state for live data\n\nWHAT RSC ACTUALLY CHANGES:\n\n| Before RSC | After RSC |\n|------------|------------|\n| useEffect for initial data | Server component fetches |\n| Loading spinners | Streaming HTML |\n| Client bundle includes data libs | Smaller client bundle |\n| React Query for server state | Less need for server state caching |\n\nMY ACTUAL PREDICTION:\n- React Query/SWR usage will decrease 50%\n- Redux/Zustand usage will stay similar\n- New patterns will emerge for RSC + client state coordination\n- 'Use the right tool' will matter more than ever\n\nThe nuanced view: RSC makes SOME client state libraries less necessary, but complex UI state and real-time interactions still need client-side solutions.",
+        "score": 90,
+        "scoring_rationale": {
+          "clear_position": "Disagrees but with nuance",
+          "specific_examples": "Shopping cart, form wizard, real-time",
+          "technical_depth": "Distinguishes data fetching from state management",
+          "balanced_view": "Acknowledges what RSC DOES change"
+        }
+      },
+      "poor_answer_indicators": [
+        "No clear position (just 'it depends')",
+        "No specific examples",
+        "Doesn't understand what RSC actually does",
+        "Binary thinking (fully agree or fully disagree)",
+        "Doesn't distinguish types of state"
+      ]
+    },
+    {
+      "id": "LOGIC_BE_004",
+      "category": "BE_SDE3",
+      "type": "opinion_with_justification",
+      "question": "Your team debates: 'We should use event sourcing for our order system.' The tech lead is enthusiastic. You've used event sourcing before. What questions would you ask before agreeing, and what's your honest opinion on when event sourcing is worth the complexity?",
+      "what_this_tests": [
+        "Real experience with complex patterns",
+        "Ability to question popular approaches",
+        "Understanding of hidden costs",
+        "Technical leadership"
+      ],
+      "good_answer_example": {
+        "response": "I've implemented event sourcing twice. Once it was the right call, once we regretted it. Here's my framework:\n\nQUESTIONS I'D ASK THE TECH LEAD:\n\n1. 'What problem are we solving?'\n   - If 'auditability' → You might just need an audit log, not event sourcing\n   - If 'complex business rules that change' → Event sourcing might help\n   - If 'it's the modern approach' → Red flag\n\n2. 'How will we query current state?'\n   - Event sourcing makes writes easy, reads hard\n   - 'Show me all orders over $100 from Texas' becomes expensive\n   - Do we need CQRS? That's 2x the complexity\n\n3. 'How large will the event stream get?'\n   - 1M orders × average 10 events = 10M events\n   - Rebuilding state from 10M events takes time\n   - Need snapshots? More complexity.\n\n4. 'What's our team's experience?'\n   - Event sourcing has a steep learning curve\n   - Debugging is harder (state = replay of all events)\n   - Junior devs will struggle\n\n5. 'Can we revert events?'\n   - Legal says: 'Delete this customer's data (GDPR)'\n   - With event sourcing, you can't just DELETE\n   - Need crypto-shredding or event tombstones\n\nMY HONEST OPINION:\n\n**Event sourcing is worth it when:**\n- Business genuinely needs time-travel ('show order state at any point')\n- Domain has complex state machines (order: pending→paid→shipped→delivered→returned→refunded)\n- Audit requirements are extreme (financial systems, healthcare)\n- You need to replay history for analytics/ML\n\n**Event sourcing is NOT worth it when:**\n- You just want audit logs (use a separate audit table)\n- CRUD is 90% of your operations\n- Team is unfamiliar with the pattern\n- Queries are more common than writes\n- Data model is simple\n\n**FOR AN ORDER SYSTEM SPECIFICALLY:**\n\nProbably not worth it. Orders are:\n- Write-once, read-many (event sourcing optimizes write)\n- Queried heavily for dashboards, reports\n- Relatively simple state machine\n\nI'd suggest:\n- Regular CRUD for orders\n- Separate events table for state transitions (lightweight event log)\n- Audit trail without full event sourcing complexity\n\nIf tech lead insists, I'd say: 'Let's start with ONE aggregate (Order) and see how it feels before converting the whole system. We can always expand, but we can't easily undo.'",
+        "score": 94,
+        "scoring_rationale": {
+          "real_experience": "References actual implementations",
+          "questioning_mindset": "Asks clarifying questions before deciding",
+          "nuanced_opinion": "Clear on when yes vs when no",
+          "practical_alternative": "Offers lighter-weight solution",
+          "risk_mitigation": "Suggests incremental approach"
+        }
+      },
+      "poor_answer_indicators": [
+        "Enthusiastically agrees without questions",
+        "Dogmatically disagrees without nuance",
+        "Doesn't mention CQRS",
+        "No mention of query challenges",
+        "Theoretical answer without practical experience"
+      ]
+    },
+    {
+      "id": "LOGIC_GENERAL_001",
+      "category": "ALL",
+      "type": "meta_reasoning",
+      "question": "I'm going to ask you a technical question. Before you answer, tell me: what clarifying questions SHOULD you ask me, even if I haven't given you the chance to ask them?",
+      "what_this_tests": [
+        "Self-awareness about assumptions",
+        "Requirement gathering instincts",
+        "Resisting urge to jump to solutions",
+        "Interview sophistication"
+      ],
+      "good_answer_example": {
+        "response": "Great meta-question. For any technical question, I'd want to understand:\n\nCONTEXT QUESTIONS:\n1. What's the scale? (10 users vs 10M users changes everything)\n2. What's the timeline? (hack it in a day vs build for 5 years)\n3. What's already in place? (greenfield vs legacy constraints)\n4. Who maintains this after? (me, my team, or hand-off)\n\nCONSTRAINT QUESTIONS:\n5. What CAN'T change? (budget, tech stack, team size)\n6. What's the failure tolerance? (e-commerce checkout vs internal tool)\n7. Any compliance requirements? (PCI, HIPAA, GDPR)\n\nSUCCESS CRITERIA QUESTIONS:\n8. How do we know it's working? (metrics, user feedback)\n9. What does 'done' look like?\n10. Who decides if the solution is good?\n\nHIDDEN AGENDA QUESTIONS:\n11. Why is this being asked NOW? (incident? new feature? interview test?)\n12. What's been tried before and failed?\n13. Is there a preferred answer you're looking for?\n\nThe irony is: in interviews, asking these questions is often more impressive than diving into an answer. It shows I won't build the wrong thing fast.\n\nIn reality, I probably won't get to ask all of these. So I'd:\n- State my assumptions explicitly before answering\n- Give an answer and then say 'this would change if X were different'\n- Ask the 2-3 most critical clarifying questions",
+        "score": 88,
+        "scoring_rationale": {
+          "comprehensiveness": "Covers multiple question categories",
+          "self_awareness": "Acknowledges can't ask everything",
+          "practical_adaptation": "Shows how to handle when can't ask",
+          "meta_cognition": "Understands why the question is being asked"
+        }
+      }
+    }
+  ],
+  "scoring_calibration": {
+    "score_ranges": {
+      "90-100": {
+        "label": "EXCEPTIONAL",
+        "description": "Demonstrates deep practical experience, nuanced thinking, clear communication. Would hire immediately.",
+        "characteristics": [
+          "Specific examples from personal experience",
+          "Acknowledges trade-offs proactively",
+          "Anticipates follow-up questions",
+          "Shows what NOT to do",
+          "Prioritizes clearly with reasoning"
+        ]
+      },
+      "75-89": {
+        "label": "STRONG",
+        "description": "Solid understanding, practical approach, minor gaps in depth or communication.",
+        "characteristics": [
+          "Good technical accuracy",
+          "Some specific examples",
+          "Reasonable prioritization",
+          "May miss some trade-offs"
+        ]
+      },
+      "60-74": {
+        "label": "ADEQUATE",
+        "description": "Knows the concepts but lacks practical depth. Might struggle with real-world complexity.",
+        "characteristics": [
+          "Correct but generic answers",
+          "Textbook knowledge without application",
+          "Misses important trade-offs",
+          "Doesn't ask clarifying questions"
+        ]
+      },
+      "40-59": {
+        "label": "WEAK",
+        "description": "Significant gaps in understanding or approach. Would need extensive mentoring.",
+        "characteristics": [
+          "Partial understanding only",
+          "Jumps to solutions without analysis",
+          "Can't prioritize effectively",
+          "Generic 'best practices' without context"
+        ]
+      },
+      "0-39": {
+        "label": "UNQUALIFIED",
+        "description": "Does not meet minimum bar for the role.",
+        "characteristics": [
+          "Fundamental misunderstandings",
+          "No relevant experience evident",
+          "Cannot reason about trade-offs",
+          "Would likely cause problems on team"
+        ]
+      }
+    }
+  }
+}

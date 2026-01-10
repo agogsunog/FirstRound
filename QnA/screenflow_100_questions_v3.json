@@ -1,0 +1,1618 @@
+{
+  "dataset_info": {
+    "version": "3.0",
+    "total_questions": 100,
+    "purpose": "Training dataset for ScreenFlow AI evaluation model",
+    "inspired_by": ["Google", "Stripe", "Apple", "Flipkart", "Myntra", "Anthropic", "OpenAI"],
+    "design_principles": [
+      "Practical over theoretical",
+      "Trade-off analysis required",
+      "No single correct answer",
+      "Tests reasoning not recall",
+      "Requires real-world experience",
+      "Anti-AI gaming patterns"
+    ]
+  },
+  "questions": [
+    {
+      "id": "Q001",
+      "role": "BE_SDE2",
+      "category": "system_design",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Design a simple ledger service that records all payment transactions. The service must ensure that the balance never goes negative and handle concurrent transactions. What data model would you use and how would you prevent race conditions?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["ACID properties", "optimistic/pessimistic locking", "idempotency"],
+        "bonus_points": ["distributed lock mention", "event sourcing consideration", "audit trail"],
+        "red_flags": ["no mention of concurrency", "suggests eventual consistency for balance"]
+      },
+      "good_answer_signals": ["mentions database transactions", "discusses SELECT FOR UPDATE", "considers idempotency keys"],
+      "poor_answer_signals": ["generic REST API design only", "no concurrency handling", "suggests NoSQL without justification"]
+    },
+    {
+      "id": "Q002",
+      "role": "FE_SDE2",
+      "category": "debugging",
+      "difficulty": "medium",
+      "source_pattern": "Stripe_Bug_Bash",
+      "question": "A customer reports that clicking 'Pay Now' sometimes charges them twice. Your payment form submits via API. The bug happens ~5% of the time, only on slow connections. What's your hypothesis and how would you fix it?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["double-click prevention", "loading state", "idempotency key"],
+        "bonus_points": ["debounce mention", "optimistic UI", "retry logic"],
+        "red_flags": ["only suggests server-side fix", "no mention of button disabling"]
+      },
+      "good_answer_signals": ["disable button on click", "show loading spinner", "idempotency key on frontend"],
+      "poor_answer_signals": ["blame the backend", "no frontend solution", "suggests just telling users to wait"]
+    },
+    {
+      "id": "Q003",
+      "role": "BE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Design a URL shortening service like bit.ly. Requirements: 100M URLs created daily, 10B redirects daily, URLs should work for 5 years, analytics on click counts. Focus on the write path and read path separately.",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["hash generation strategy", "database sharding", "caching for reads", "analytics pipeline"],
+        "bonus_points": ["consistent hashing", "bloom filter for collision check", "CDN for redirects"],
+        "red_flags": ["sequential IDs", "single database", "no caching"]
+      },
+      "good_answer_signals": ["base62 encoding", "separate read/write paths", "Redis for hot URLs", "async analytics"],
+      "poor_answer_signals": ["auto-increment IDs", "SQL JOIN for analytics", "no scale consideration"]
+    },
+    {
+      "id": "Q004",
+      "role": "FE_SDE2",
+      "category": "performance",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product listing page loads 200 products with images. On mobile 4G, it takes 12 seconds to become interactive. Your bundle is 1.8MB. You have 1 week to improve this. What do you prioritize?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["image lazy loading", "code splitting", "virtualization mention"],
+        "bonus_points": ["skeleton screens", "intersection observer", "WebP images"],
+        "red_flags": ["suggests rewriting everything", "no prioritization", "ignores images"]
+      },
+      "good_answer_signals": ["prioritizes quick wins", "images first", "measures before optimizing"],
+      "poor_answer_signals": ["starts with bundle analysis", "no mention of images", "suggests SSR as first step"]
+    },
+    {
+      "id": "Q005",
+      "role": "BE_SDE2",
+      "category": "database",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your orders table has 50M rows. The query `SELECT * FROM orders WHERE user_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 10` takes 8 seconds. Explain your investigation and solution.",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["EXPLAIN ANALYZE", "composite index", "index order matters"],
+        "bonus_points": ["covering index", "partial index on status", "query plan interpretation"],
+        "red_flags": ["suggests adding more RAM", "single column indexes", "no EXPLAIN mention"]
+      },
+      "good_answer_signals": ["index on (user_id, status, created_at)", "check existing indexes first", "understand cardinality"],
+      "poor_answer_signals": ["cache the result", "shard immediately", "suggests NoSQL migration"]
+    },
+    {
+      "id": "Q006",
+      "role": "FE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "You're building a real-time collaborative document editor (like Google Docs). Multiple users can edit the same document simultaneously. How would you handle conflict resolution and ensure all users see consistent state?",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["Operational Transform OR CRDT", "WebSocket", "conflict resolution"],
+        "bonus_points": ["cursor position sync", "offline support", "undo/redo in collaboration"],
+        "red_flags": ["last-write-wins", "polling", "lock the document"]
+      },
+      "good_answer_signals": ["mentions OT or CRDT", "explains vector clocks", "considers network partitions"],
+      "poor_answer_signals": ["simple merge", "no real-time aspect", "suggests preventing concurrent edits"]
+    },
+    {
+      "id": "Q007",
+      "role": "BE_SDE2",
+      "category": "api_design",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Design an API for a subscription billing system. A user can subscribe to multiple plans, upgrade/downgrade mid-cycle, and cancel. How do you handle proration? Show the key endpoints and data model.",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["subscription state machine", "proration calculation", "idempotency"],
+        "bonus_points": ["billing cycle alignment", "grace period", "webhook events"],
+        "red_flags": ["no state transitions", "immediate charge on upgrade", "no proration mention"]
+      },
+      "good_answer_signals": ["clear state machine", "calculates unused days", "handles edge cases"],
+      "poor_answer_signals": ["just CRUD endpoints", "no proration", "ignores mid-cycle changes"]
+    },
+    {
+      "id": "Q008",
+      "role": "FE_SDE2",
+      "category": "state_management",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your e-commerce app has: product catalog, shopping cart, user wishlist, and recently viewed items. The PM wants offline support for the cart. How would you structure your state management and what would you use?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["local storage for cart", "state separation", "sync strategy"],
+        "bonus_points": ["service worker", "IndexedDB for large data", "conflict resolution"],
+        "red_flags": ["Redux for everything", "no offline consideration", "localStorage for all data"]
+      },
+      "good_answer_signals": ["different strategies for different data", "cart persisted locally", "sync on reconnect"],
+      "poor_answer_signals": ["one global store", "no persistence strategy", "ignores offline requirement"]
+    },
+    {
+      "id": "Q009",
+      "role": "BE_SDE3",
+      "category": "distributed_systems",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a distributed rate limiter that works across 50 servers. Requirements: 1000 requests/minute per user, must be accurate within 5%, should add less than 5ms latency. What approach would you take?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["centralized vs distributed trade-off", "sliding window", "Redis or similar"],
+        "bonus_points": ["token bucket algorithm", "local + global hybrid", "failure handling"],
+        "red_flags": ["local-only limiting", "no accuracy consideration", "ignores latency requirement"]
+      },
+      "good_answer_signals": ["Redis with Lua script", "discusses accuracy vs latency trade-off", "handles Redis failure"],
+      "poor_answer_signals": ["each server counts independently", "no mention of consistency", "suggests database for counting"]
+    },
+    {
+      "id": "Q010",
+      "role": "FE_SDE2",
+      "category": "testing",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your checkout flow has 5 steps. QA found 12 bugs last release. The PM asks: 'How do we prevent this?' You have 2 weeks before the next release. What's your testing strategy?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["E2E tests for critical path", "unit tests for business logic", "prioritization"],
+        "bonus_points": ["visual regression", "integration tests", "test data management"],
+        "red_flags": ["100% coverage goal", "only unit tests", "manual testing only"]
+      },
+      "good_answer_signals": ["prioritizes critical paths", "realistic scope for 2 weeks", "mentions CI/CD integration"],
+      "poor_answer_signals": ["test everything", "no prioritization", "suggests hiring QA"]
+    },
+    {
+      "id": "Q011",
+      "role": "BE_SDE2",
+      "category": "messaging",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your order service publishes events to Kafka. A consumer that sends email notifications is lagging by 2 hours during a sale. Emails are being sent for orders that customers already received. What do you do?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["scale consumers", "partition strategy", "handle old messages"],
+        "bonus_points": ["skip stale notifications", "batch processing", "monitoring alerts"],
+        "red_flags": ["just increase timeout", "restart consumer", "ignore old messages without strategy"]
+      },
+      "good_answer_signals": ["add TTL check in consumer", "scale partition count", "separate priority topics"],
+      "poor_answer_signals": ["increase consumer timeout", "blame Kafka", "suggest switching to RabbitMQ"]
+    },
+    {
+      "id": "Q012",
+      "role": "FE_SDE3",
+      "category": "security",
+      "difficulty": "hard",
+      "source_pattern": "Stripe",
+      "question": "Your payment form collects card numbers. Security team says this makes your frontend 'in-scope' for PCI compliance audits costing $100K/year. How would you redesign to minimize PCI scope while keeping the same user experience?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["iframe/hosted fields", "tokenization", "never touch card data"],
+        "bonus_points": ["Stripe Elements pattern", "SAQ-A eligibility", "3DS handling"],
+        "red_flags": ["just encrypt card data", "store cards in localStorage", "no architecture change"]
+      },
+      "good_answer_signals": ["card input in provider's iframe", "only receive token", "explains scope reduction"],
+      "poor_answer_signals": ["encrypt and store", "client-side encryption is enough", "no mention of PCI scope"]
+    },
+    {
+      "id": "Q013",
+      "role": "BE_SDE2",
+      "category": "caching",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your product catalog API is cached in Redis with 1-hour TTL. The merchandising team updates prices and complains they don't see changes for an hour. They want instant updates but you can't reduce TTL (database can't handle the load). What do you propose?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["cache invalidation strategy", "event-driven invalidation", "specific key invalidation"],
+        "bonus_points": ["pub/sub for invalidation", "cache tags", "write-through pattern"],
+        "red_flags": ["reduce TTL anyway", "clear all cache", "tell them to wait"]
+      },
+      "good_answer_signals": ["invalidate specific keys on update", "publish cache-invalidation event", "keep TTL as fallback"],
+      "poor_answer_signals": ["flush all cache", "add more database replicas", "reduce TTL to 5 minutes"]
+    },
+    {
+      "id": "Q014",
+      "role": "FE_SDE2",
+      "category": "accessibility",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your product page fails WCAG 2.1 AA compliance audit. Issues: color contrast on sale prices, no keyboard navigation for image carousel, missing alt text. You have 3 days before launch. What do you fix and what do you defer?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["prioritize by impact", "contrast is quick win", "keyboard nav is important"],
+        "bonus_points": ["ARIA labels", "focus management", "screen reader testing"],
+        "red_flags": ["fix everything in 3 days", "defer all accessibility", "only fix contrast"]
+      },
+      "good_answer_signals": ["color contrast first (CSS only)", "keyboard nav second", "alt text quick fix", "carousel keyboard deferred if complex"],
+      "poor_answer_signals": ["hire accessibility consultant", "add overlay plugin", "ignore deadline"]
+    },
+    {
+      "id": "Q015",
+      "role": "BE_SDE3",
+      "category": "incident_response",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "It's 3 AM. Alert: 'Payment service error rate 40%'. You're on-call. Database CPU is 10%, app server CPU is 90%, Redis is healthy. Walk me through your first 10 minutes.",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["check error logs", "identify error type", "check recent deployments", "consider rollback"],
+        "bonus_points": ["thread dump", "check connection pools", "coordinate with team"],
+        "red_flags": ["restart servers first", "no systematic approach", "blame database"]
+      },
+      "good_answer_signals": ["structured investigation", "looks at error logs first", "checks for recent changes", "has rollback ready"],
+      "poor_answer_signals": ["restart everything", "wait for it to recover", "escalate immediately without investigation"]
+    },
+    {
+      "id": "Q016",
+      "role": "FE_SDE2",
+      "category": "forms",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Build a multi-step form wizard with 4 steps. Requirements: save progress if user leaves, validate each step before proceeding, allow going back to edit, final submit collects all data. What's your approach for state management and validation?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["form state structure", "validation per step", "persistence strategy"],
+        "bonus_points": ["form library choice justified", "schema validation", "optimistic progress saving"],
+        "red_flags": ["validate only on final submit", "no persistence", "Redux for this"]
+      },
+      "good_answer_signals": ["React Hook Form or Formik with reasons", "localStorage for persistence", "step-by-step validation"],
+      "poor_answer_signals": ["manage state manually", "no persistence", "validate everything at once"]
+    },
+    {
+      "id": "Q017",
+      "role": "BE_SDE2",
+      "category": "search",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product search is slow (3 seconds). You have 1M products in PostgreSQL with full-text search. Users expect autocomplete as they type. What's your approach to get it under 200ms?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["dedicated search engine", "denormalization", "caching popular queries"],
+        "bonus_points": ["Elasticsearch/OpenSearch", "search-as-you-type pattern", "typo tolerance"],
+        "red_flags": ["just add index", "keep it in PostgreSQL only", "no caching"]
+      },
+      "good_answer_signals": ["Elasticsearch for search", "cache autocomplete suggestions", "async index updates"],
+      "poor_answer_signals": ["PostgreSQL LIKE query optimization", "frontend debounce only", "suggest more RAM"]
+    },
+    {
+      "id": "Q018",
+      "role": "FE_SDE3",
+      "category": "micro_frontends",
+      "difficulty": "hard",
+      "source_pattern": "Myntra",
+      "question": "Your monolithic React app has grown to 2M lines. 6 teams work on it. PRs take 3 days to merge due to conflicts. Build time is 25 minutes. How would you break this up and what are the risks?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["module federation or similar", "team boundaries", "shared dependencies"],
+        "bonus_points": ["design system as package", "independent deployments", "routing strategy"],
+        "red_flags": ["rewrite everything", "no migration plan", "ignore shared state"]
+      },
+      "good_answer_signals": ["incremental migration", "Webpack Module Federation", "clear ownership boundaries"],
+      "poor_answer_signals": ["big bang rewrite", "use iframes", "just split the repo"]
+    },
+    {
+      "id": "Q019",
+      "role": "BE_SDE2",
+      "category": "api_design",
+      "difficulty": "medium",
+      "source_pattern": "Google",
+      "question": "Design an API for a file upload service. Files can be up to 5GB. Users might have unreliable connections. They should be able to resume failed uploads. What endpoints do you create?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["chunked upload", "resumable uploads", "upload status endpoint"],
+        "bonus_points": ["presigned URLs", "parallel chunk upload", "checksum verification"],
+        "red_flags": ["single POST for 5GB", "no resume support", "store in memory"]
+      },
+      "good_answer_signals": ["initiate upload → upload chunks → complete upload flow", "track uploaded chunks", "verify checksums"],
+      "poor_answer_signals": ["multipart form upload", "increase timeout", "client should retry from start"]
+    },
+    {
+      "id": "Q020",
+      "role": "FE_SDE2",
+      "category": "data_fetching",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your dashboard makes 8 API calls on load. 3 of them depend on the result of the first call. Currently they're all sequential and the page takes 6 seconds to load. How do you optimize this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["parallel independent calls", "waterfall for dependent calls", "Promise.all or similar"],
+        "bonus_points": ["React Query/SWR", "suspense boundaries", "skeleton loading"],
+        "red_flags": ["sequential is fine", "combine into one API", "use Web Workers"]
+      },
+      "good_answer_signals": ["identifies independent vs dependent calls", "parallel execution", "shows loading state per section"],
+      "poor_answer_signals": ["ask backend to combine APIs", "add loading spinner for 6 seconds", "cache everything"]
+    },
+    {
+      "id": "Q021",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a notification system for 10M users. Requirements: push notifications, email, SMS, in-app. Users can set preferences. During flash sales, you need to send 5M notifications in 10 minutes. How do you architect this?",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["queue-based architecture", "channel workers", "preference filtering", "rate limiting per channel"],
+        "bonus_points": ["priority queues", "deduplication", "delivery tracking"],
+        "red_flags": ["synchronous sending", "single queue for all", "no preference handling"]
+      },
+      "good_answer_signals": ["Kafka/SQS for queueing", "separate workers per channel", "batch processing", "retry with backoff"],
+      "poor_answer_signals": ["send notifications in API handler", "one thread per notification", "no rate limiting"]
+    },
+    {
+      "id": "Q022",
+      "role": "FE_SDE2",
+      "category": "error_handling",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your checkout page calls 4 APIs. If the payment API fails, you show an error. But if the analytics API fails, you shouldn't block the user. How do you structure error handling to behave differently based on criticality?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["classify critical vs non-critical", "error boundaries", "graceful degradation"],
+        "bonus_points": ["retry strategy per API", "error logging", "user-friendly messages"],
+        "red_flags": ["catch all errors same way", "show error for analytics failure", "no error handling"]
+      },
+      "good_answer_signals": ["critical APIs block flow", "non-critical fail silently with logging", "React Error Boundary"],
+      "poor_answer_signals": ["try-catch everything", "show generic error always", "let errors crash"]
+    },
+    {
+      "id": "Q023",
+      "role": "BE_SDE2",
+      "category": "concurrency",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "During a flash sale, two users try to buy the last item simultaneously. Both see 'In Stock', both click Buy, but you only have 1 item. How do you ensure only one order succeeds without using database locks?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["optimistic locking", "version/timestamp column", "retry or fail fast"],
+        "bonus_points": ["Redis for inventory", "queue serialization", "compensation on failure"],
+        "red_flags": ["just SELECT then UPDATE", "use pessimistic lock (asked to avoid)", "accept overselling"]
+      },
+      "good_answer_signals": ["UPDATE ... WHERE quantity >= 1 and version = X", "check affected rows", "handle failure gracefully"],
+      "poor_answer_signals": ["SELECT FOR UPDATE (asked to avoid)", "trust frontend stock check", "manual intervention"]
+    },
+    {
+      "id": "Q024",
+      "role": "FE_SDE3",
+      "category": "performance",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your analytics dashboard renders charts with 100K data points. Users report the page freezes for 5 seconds when switching date ranges. The data fetch takes 500ms. What's causing the freeze and how do you fix it?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["rendering bottleneck not fetch", "canvas vs SVG", "data sampling/aggregation"],
+        "bonus_points": ["Web Workers for processing", "requestAnimationFrame", "virtualized charts"],
+        "red_flags": ["optimize the API", "add loading spinner", "blame the charting library"]
+      },
+      "good_answer_signals": ["100K DOM elements freezes browser", "use Canvas-based charts", "downsample data for display"],
+      "poor_answer_signals": ["API is too slow", "use React.memo", "add pagination for chart data"]
+    },
+    {
+      "id": "Q025",
+      "role": "BE_SDE2",
+      "category": "data_pipeline",
+      "difficulty": "medium",
+      "source_pattern": "Anthropic",
+      "question": "You need to process user activity logs (10GB/day) to generate daily analytics reports. Reports must be ready by 6 AM. Current batch job takes 8 hours and sometimes fails at hour 6, requiring restart. How do you redesign this?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["checkpointing", "incremental processing", "failure recovery"],
+        "bonus_points": ["streaming alternative", "parallel processing", "idempotent operations"],
+        "red_flags": ["just run faster servers", "accept occasional delays", "process everything from start"]
+      },
+      "good_answer_signals": ["save progress periodically", "process in time windows", "resume from last checkpoint"],
+      "poor_answer_signals": ["run on bigger machine", "start job earlier", "manual restart is fine"]
+    },
+    {
+      "id": "Q026",
+      "role": "FE_SDE2",
+      "category": "authentication",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your SPA uses JWTs stored in localStorage. Security audit flags this as XSS-vulnerable. The proposed fix is HTTP-only cookies, but your API is on a different domain (api.example.com vs app.example.com). How do you solve this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["CORS configuration", "SameSite cookie attribute", "CSRF protection"],
+        "bonus_points": ["BFF pattern", "token refresh strategy", "cookie security attributes"],
+        "red_flags": ["disable CORS", "keep localStorage", "store JWT in sessionStorage"]
+      },
+      "good_answer_signals": ["set credentials: include", "configure CORS properly", "add CSRF token"],
+      "poor_answer_signals": ["just use sessionStorage", "proxy everything", "argue localStorage is fine"]
+    },
+    {
+      "id": "Q027",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Design a real-time leaderboard for an online game. 10M players, scores update every second for active players, users can see their rank and top 100 anytime. How do you make rank queries fast?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["Redis sorted sets", "rank calculation", "pagination strategy"],
+        "bonus_points": ["approximate rank for middle users", "periodic materialization", "regional leaderboards"],
+        "red_flags": ["SQL ORDER BY for each query", "cache entire leaderboard", "recalculate ranks on every update"]
+      },
+      "good_answer_signals": ["ZADD/ZRANK in Redis", "ZREVRANGE for top N", "separate handling for top 100 vs personal rank"],
+      "poor_answer_signals": ["SQL with indexes", "sort in memory", "pre-compute all ranks"]
+    },
+    {
+      "id": "Q028",
+      "role": "FE_SDE2",
+      "category": "routing",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your e-commerce site has 50K product pages. SEO team wants each product to have a unique URL (/product/blue-nike-shoes-size-10). How do you handle routing, and what happens when a product name changes?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["slug-based routing", "canonical URLs", "redirects for changed slugs"],
+        "bonus_points": ["301 redirect for SEO", "slug history table", "sitemap generation"],
+        "red_flags": ["use product ID in URL", "no redirect on change", "ignore SEO"]
+      },
+      "good_answer_signals": ["generate slug from name", "store old slugs for redirects", "canonical meta tag"],
+      "poor_answer_signals": ["just use IDs", "let URLs break", "regenerate all URLs"]
+    },
+    {
+      "id": "Q029",
+      "role": "BE_SDE2",
+      "category": "integration",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "You integrate with a third-party shipping API that has 99.5% uptime. When it's down, orders can't be placed. The shipping API takes 3 seconds to respond. How do you make your order flow more resilient?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["circuit breaker", "timeout handling", "fallback strategy"],
+        "bonus_points": ["async shipping calculation", "retry with backoff", "cache shipping rates"],
+        "red_flags": ["just increase timeout", "fail order if API down", "no fallback"]
+      },
+      "good_answer_signals": ["circuit breaker pattern", "cache recent shipping rates as fallback", "async recalculation"],
+      "poor_answer_signals": ["retry indefinitely", "show error to user", "switch providers"]
+    },
+    {
+      "id": "Q030",
+      "role": "FE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Apple",
+      "question": "You're building an offline-first mobile web app for field workers with spotty connectivity. They need to collect data, take photos, and sync when online. How do you handle conflicts when the same record is edited offline by two users?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["service worker", "IndexedDB", "conflict resolution strategy"],
+        "bonus_points": ["CRDT mention", "merge strategy", "conflict UI"],
+        "red_flags": ["last-write-wins always", "require online", "lose offline data"]
+      },
+      "good_answer_signals": ["queue operations offline", "sync with conflict detection", "show user conflicts to resolve"],
+      "poor_answer_signals": ["localStorage is enough", "just retry", "server always wins"]
+    },
+    {
+      "id": "Q031",
+      "role": "BE_SDE2",
+      "category": "database",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your users table has 10M rows. You need to add a new column 'loyalty_points' with a default value of 0. Running ALTER TABLE times out after 30 minutes. How do you add this column without downtime?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["online DDL limitations", "pt-online-schema-change or similar", "staged migration"],
+        "bonus_points": ["shadow table approach", "feature flag", "backfill strategy"],
+        "red_flags": ["just run the ALTER", "schedule downtime", "add column without default"]
+      },
+      "good_answer_signals": ["pt-online-schema-change", "add nullable first then backfill", "avoid locking"],
+      "poor_answer_signals": ["maintenance window", "truncate and reload", "use a new table"]
+    },
+    {
+      "id": "Q032",
+      "role": "FE_SDE2",
+      "category": "internationalization",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your React app launches in UAE (Arabic, RTL) and Japan (Japanese). Current app has hardcoded strings and LTR-only CSS. You have 4 weeks. What's your i18n strategy?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["i18n library choice", "RTL CSS handling", "extraction workflow"],
+        "bonus_points": ["dynamic loading of locales", "ICU message format", "testing strategy"],
+        "red_flags": ["manual string replacement", "ignore RTL", "translate on frontend"]
+      },
+      "good_answer_signals": ["react-intl or i18next", "CSS logical properties", "extract strings programmatically"],
+      "poor_answer_signals": ["find and replace strings", "separate RTL stylesheet", "duplicate components"]
+    },
+    {
+      "id": "Q033",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a system to detect fraudulent transactions in real-time. You process 10K transactions/second. You need to flag suspicious transactions within 100ms while the payment is being authorized. What signals would you use and how would you architect this?",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["streaming architecture", "feature engineering", "low-latency ML serving"],
+        "bonus_points": ["rule engine + ML hybrid", "feedback loop", "explainability"],
+        "red_flags": ["batch processing", "100ms for full ML training", "manual review only"]
+      },
+      "good_answer_signals": ["pre-computed features", "real-time feature store", "rules for known patterns + ML for novel"],
+      "poor_answer_signals": ["nightly batch analysis", "human review in loop", "block all suspicious"]
+    },
+    {
+      "id": "Q034",
+      "role": "FE_SDE2",
+      "category": "monitoring",
+      "difficulty": "medium",
+      "source_pattern": "Google",
+      "question": "Your production React app has users reporting 'blank screen' errors, but you can't reproduce them. What monitoring and error tracking would you implement to catch and debug these issues?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["error boundary", "error tracking service", "source maps"],
+        "bonus_points": ["session replay", "Core Web Vitals", "custom error context"],
+        "red_flags": ["console.log to server", "ask users for screenshots", "no source maps"]
+      },
+      "good_answer_signals": ["Sentry/LogRocket", "error boundaries with reporting", "breadcrumbs for context"],
+      "poor_answer_signals": ["try-catch everywhere", "alert on error", "manual error reports"]
+    },
+    {
+      "id": "Q035",
+      "role": "BE_SDE2",
+      "category": "testing",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your payment service integrates with 3 external payment providers (Stripe, PayPal, Razorpay). How do you test the integration in CI without hitting real APIs? What about production-like testing?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["mocking external APIs", "contract testing", "sandbox environments"],
+        "bonus_points": ["WireMock or similar", "Pact testing", "chaos testing"],
+        "red_flags": ["use production APIs", "skip integration tests", "only unit tests"]
+      },
+      "good_answer_signals": ["mock servers in CI", "use provider sandbox for integration", "contract tests for API changes"],
+      "poor_answer_signals": ["test in production", "manual testing only", "trust provider won't change"]
+    },
+    {
+      "id": "Q036",
+      "role": "FE_SDE3",
+      "category": "bundling",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your app's JavaScript bundle is 4MB. Lighthouse scores 35 for performance. The largest chunks are: React (40KB), your code (500KB), lodash (70KB), moment.js (300KB), a rich text editor (800KB), chart library (400KB). What's your optimization strategy?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["code splitting for editor/charts", "replace moment.js", "tree shaking"],
+        "bonus_points": ["dynamic imports", "bundle analyzer", "lodash-es or per-method imports"],
+        "red_flags": ["remove features", "minify more", "gzip will fix it"]
+      },
+      "good_answer_signals": ["lazy load editor and charts", "date-fns or dayjs instead of moment", "route-based splitting"],
+      "poor_answer_signals": ["reduce code quality", "remove lodash", "just add CDN"]
+    },
+    {
+      "id": "Q037",
+      "role": "BE_SDE2",
+      "category": "logging",
+      "difficulty": "medium",
+      "source_pattern": "Anthropic",
+      "question": "Your service logs 50GB/day. The ops team complains log storage costs $5K/month. But developers need logs to debug issues. How do you reduce costs without losing debugging capability?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["log levels", "sampling", "retention policies"],
+        "bonus_points": ["structured logging", "log aggregation", "trace IDs for correlation"],
+        "red_flags": ["delete all logs", "log less", "just pay more"]
+      },
+      "good_answer_signals": ["sample INFO logs", "keep ERROR/WARN longer", "compress and archive", "use trace IDs to correlate"],
+      "poor_answer_signals": ["reduce log verbosity everywhere", "log only errors", "real-time only no storage"]
+    },
+    {
+      "id": "Q038",
+      "role": "FE_SDE2",
+      "category": "forms",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Build an address autocomplete input that queries Google Places API as users type. Considerations: API costs $0.003/request, users type fast, address selection should populate multiple fields (street, city, zip). How do you implement this efficiently?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["debounce input", "minimum character threshold", "parse response into fields"],
+        "bonus_points": ["keyboard navigation", "recent addresses cache", "graceful fallback"],
+        "red_flags": ["query on every keystroke", "no debounce", "call API for 1 character"]
+      },
+      "good_answer_signals": ["debounce 300ms", "min 3 characters", "cache recent queries", "dropdown with keyboard nav"],
+      "poor_answer_signals": ["onChange triggers API", "no minimum length", "ignore costs"]
+    },
+    {
+      "id": "Q039",
+      "role": "BE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your monolithic application serves 50K RPS. You want to extract the 'inventory' functionality into a microservice. What's your migration strategy? What are the risks and how do you mitigate them?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["strangler fig pattern", "dual writes during migration", "fallback strategy"],
+        "bonus_points": ["feature flags", "shadow traffic", "rollback plan"],
+        "red_flags": ["big bang migration", "just split and deploy", "no fallback"]
+      },
+      "good_answer_signals": ["incremental migration", "run both in parallel initially", "compare results", "gradual traffic shift"],
+      "poor_answer_signals": ["rewrite from scratch", "weekend migration", "trust it works"]
+    },
+    {
+      "id": "Q040",
+      "role": "FE_SDE2",
+      "category": "animation",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your product page has a 'Add to Cart' animation: button flies to cart icon with a trail effect. On iPhone SE (2nd gen), the animation drops frames and looks janky. How do you optimize?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["transform over position", "requestAnimationFrame", "will-change"],
+        "bonus_points": ["reduce animation complexity", "FLIP technique", "prefer CSS animations"],
+        "red_flags": ["use jQuery animate", "setTimeout for animation", "ignore mobile"]
+      },
+      "good_answer_signals": ["use transform not top/left", "CSS animations over JS", "reduce paint operations"],
+      "poor_answer_signals": ["disable animation on mobile", "use GIF", "add more frames"]
+    },
+    {
+      "id": "Q041",
+      "role": "BE_SDE2",
+      "category": "api_design",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product listing API returns 50 products. Mobile team says it's too much data. Web team says they need more fields. How do you design the API to serve both without maintaining two versions?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["field selection/sparse fieldsets", "different response shapes", "pagination"],
+        "bonus_points": ["GraphQL consideration", "BFF pattern", "response compression"],
+        "red_flags": ["two separate endpoints", "mobile just ignores fields", "send everything always"]
+      },
+      "good_answer_signals": ["fields query param", "expand param for nested data", "default minimal response"],
+      "poor_answer_signals": ["/products/mobile endpoint", "fix payload size", "let clients filter"]
+    },
+    {
+      "id": "Q042",
+      "role": "FE_SDE3",
+      "category": "state_management",
+      "difficulty": "hard",
+      "source_pattern": "Myntra",
+      "question": "Your team debates: 'We should use Redux Toolkit for everything.' Counter-argument: 'React Query + local state is enough.' What's your position? Under what conditions would each be the right choice?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["server state vs client state", "when Redux adds value", "complexity trade-off"],
+        "bonus_points": ["specific use cases for each", "team experience factor", "migration difficulty"],
+        "red_flags": ["Redux for everything", "never use Redux", "no opinion"]
+      },
+      "good_answer_signals": ["React Query for server state", "Redux for complex client state", "depends on app complexity"],
+      "poor_answer_signals": ["always Redux", "always React Query", "flip a coin"]
+    },
+    {
+      "id": "Q043",
+      "role": "BE_SDE2",
+      "category": "security",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your API returns user data including email and phone. A customer requests GDPR data export and deletion. The email is used as a foreign key in 5 other tables. How do you implement the 'right to be forgotten'?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["data anonymization vs deletion", "cascade handling", "audit trail"],
+        "bonus_points": ["pseudonymization", "legal retention requirements", "scheduled deletion"],
+        "red_flags": ["delete and break FKs", "ignore the request", "manual process"]
+      },
+      "good_answer_signals": ["anonymize instead of delete where needed", "handle FKs with soft delete or anonymization", "maintain deletion audit log"],
+      "poor_answer_signals": ["CASCADE DELETE everything", "just null the email", "tell user it's not possible"]
+    },
+    {
+      "id": "Q044",
+      "role": "FE_SDE2",
+      "category": "data_visualization",
+      "difficulty": "medium",
+      "source_pattern": "Google",
+      "question": "Build a dashboard with 4 charts showing sales data. Requirements: filters apply to all charts, date range selector, export to PDF. Charts include: line chart (sales over time), bar chart (by category), pie chart (by region), table (top products). What libraries and architecture would you use?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["charting library choice", "shared filter state", "PDF export approach"],
+        "bonus_points": ["responsive charts", "loading states per chart", "data caching"],
+        "red_flags": ["build charts from scratch", "separate filter per chart", "screenshot for PDF"]
+      },
+      "good_answer_signals": ["Recharts or Chart.js", "shared context for filters", "server-side PDF generation"],
+      "poor_answer_signals": ["D3 from scratch", "filter each chart separately", "html2canvas for PDF"]
+    },
+    {
+      "id": "Q045",
+      "role": "BE_SDE3",
+      "category": "distributed_systems",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Your service has a 99.9% SLA (8.7 hours downtime/year max). You depend on a third-party service with 99.5% SLA. How do you achieve your SLA while depending on a less reliable service?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["fallback strategy", "caching", "circuit breaker"],
+        "bonus_points": ["multiple providers", "graceful degradation", "SLA composition math"],
+        "red_flags": ["hope they're reliable", "include their downtime in yours", "complain to provider"]
+      },
+      "good_answer_signals": ["cache responses when available", "fallback to cached/default", "async calls where possible"],
+      "poor_answer_signals": ["accept lower SLA", "make them improve", "retry until success"]
+    },
+    {
+      "id": "Q046",
+      "role": "FE_SDE2",
+      "category": "component_design",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Design a reusable data table component for your design system. Requirements: sortable columns, pagination, selectable rows, custom cell renderers, responsive on mobile. What's your API design?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["column definition API", "render prop pattern", "controlled vs uncontrolled"],
+        "bonus_points": ["virtualization for large data", "accessible markup", "mobile card view"],
+        "red_flags": ["fixed columns", "no customization", "rebuild for each use"]
+      },
+      "good_answer_signals": ["column definitions with render functions", "callbacks for events", "composition over configuration"],
+      "poor_answer_signals": ["hardcoded columns", "pass data as children", "separate mobile component"]
+    },
+    {
+      "id": "Q047",
+      "role": "BE_SDE2",
+      "category": "caching",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product recommendations API is slow (2 seconds). You add Redis caching with 1-hour TTL. Now, when you deploy new recommendation algorithm, users see old recommendations for up to an hour. How do you solve this without reducing TTL?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["cache versioning", "deployment-triggered invalidation", "graceful cache refresh"],
+        "bonus_points": ["cache key includes version", "background refresh", "stale-while-revalidate"],
+        "red_flags": ["just reduce TTL", "clear all cache", "accept stale data"]
+      },
+      "good_answer_signals": ["include algorithm version in cache key", "invalidate on deploy", "warm new cache before switch"],
+      "poor_answer_signals": ["flush Redis on deploy", "shorter TTL", "users can wait"]
+    },
+    {
+      "id": "Q048",
+      "role": "FE_SDE3",
+      "category": "performance",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your React app's Largest Contentful Paint (LCP) is 5.2 seconds. The hero image is 800KB, JavaScript blocks for 2 seconds, and there's a 500ms API call for personalized content. What's your optimization priority?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["image optimization priority", "defer non-critical JS", "skeleton for API wait"],
+        "bonus_points": ["preload hero image", "critical CSS inlining", "edge caching"],
+        "red_flags": ["optimize all equally", "fix API first", "ignore image size"]
+      },
+      "good_answer_signals": ["compress image first (biggest impact)", "add loading=eager to hero", "defer analytics JS"],
+      "poor_answer_signals": ["all are equally important", "focus on API speed", "SSR solves everything"]
+    },
+    {
+      "id": "Q049",
+      "role": "BE_SDE2",
+      "category": "database",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your e-commerce app stores product reviews. Users can filter by: rating (1-5), verified purchase (boolean), has photos (boolean), and sort by date or helpfulness. Design the table schema and indexes for fast queries.",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["appropriate indexes", "composite index consideration", "query analysis"],
+        "bonus_points": ["partial indexes", "covering indexes", "denormalization for reads"],
+        "red_flags": ["index every column", "no indexes", "single column indexes only"]
+      },
+      "good_answer_signals": ["composite index on (product_id, rating)", "partial index for verified/has_photos", "explain common queries"],
+      "poor_answer_signals": ["index everything", "no indexes needed", "separate table per filter"]
+    },
+    {
+      "id": "Q050",
+      "role": "FE_SDE2",
+      "category": "ux",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your form submit takes 5-10 seconds (external API). Users click submit multiple times, some abandon. How do you improve the experience without changing the API?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["loading state", "disable button", "progress indication"],
+        "bonus_points": ["optimistic UI where safe", "websocket for updates", "retry with backoff"],
+        "red_flags": ["show spinner and wait", "no feedback", "alert when done"]
+      },
+      "good_answer_signals": ["immediate feedback on click", "progress steps if possible", "confirmation even before complete"],
+      "poor_answer_signals": ["spinner for 10 seconds", "no disabled state", "alert box when done"]
+    },
+    {
+      "id": "Q051",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Design an image upload and processing service. Users upload images that need: thumbnail generation, format conversion (WebP), face detection, and CDN distribution. Handle 1000 uploads/minute with 10MB max file size.",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["async processing queue", "presigned upload URLs", "CDN for delivery"],
+        "bonus_points": ["Lambda/serverless for processing", "status webhook", "resumable uploads"],
+        "red_flags": ["synchronous processing", "store in database", "process in API handler"]
+      },
+      "good_answer_signals": ["S3 presigned URL for upload", "SQS/Kafka for processing queue", "SNS for completion notification"],
+      "poor_answer_signals": ["upload through API server", "process synchronously", "store in PostgreSQL"]
+    },
+    {
+      "id": "Q052",
+      "role": "FE_SDE2",
+      "category": "hooks",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "You see this pattern repeated in 10 components: useState for loading/error, useEffect for API call, cleanup for abort controller. How would you refactor this into a custom hook? What edge cases must you handle?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["custom hook structure", "cleanup/abort", "error handling"],
+        "bonus_points": ["caching", "retry logic", "TypeScript generics"],
+        "red_flags": ["just copy paste", "no cleanup", "global state for each"]
+      },
+      "good_answer_signals": ["useAsync or useFetch hook", "AbortController cleanup", "handles race conditions"],
+      "poor_answer_signals": ["Redux action per component", "ignore cleanup", "useEffect in hook is bad"]
+    },
+    {
+      "id": "Q053",
+      "role": "BE_SDE2",
+      "category": "api_design",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Design webhooks for an order status system. When order status changes (created→paid→shipped→delivered), notify merchant's server. How do you handle: failed deliveries, ordering, idempotency, and security?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["retry with backoff", "signature verification", "idempotency key"],
+        "bonus_points": ["webhook logs/dashboard", "ordering guarantees", "dead letter handling"],
+        "red_flags": ["fire and forget", "no security", "no retry"]
+      },
+      "good_answer_signals": ["HMAC signature", "exponential backoff retry", "event ID for idempotency"],
+      "poor_answer_signals": ["POST without verification", "single attempt", "include secrets in payload"]
+    },
+    {
+      "id": "Q054",
+      "role": "FE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "You're building a chat interface (like ChatGPT). Messages stream in token by token. The conversation can be thousands of messages long. How do you handle: streaming display, message history management, and memory efficiency?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["Server-Sent Events or WebSocket", "incremental rendering", "virtualized list for history"],
+        "bonus_points": ["connection recovery", "message persistence", "scroll position handling"],
+        "red_flags": ["polling for messages", "render all messages", "fetch entire history always"]
+      },
+      "good_answer_signals": ["streaming via SSE", "append to message as tokens arrive", "virtualize message list"],
+      "poor_answer_signals": ["poll every second", "re-render on each token", "load all messages upfront"]
+    },
+    {
+      "id": "Q055",
+      "role": "BE_SDE2",
+      "category": "migration",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your orders table uses auto-increment IDs exposed in URLs (/order/12345). This leaks information (competitors can estimate order volume). How do you migrate to UUIDs without breaking existing links and integrations?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["add UUID column", "dual-lookup period", "gradual migration"],
+        "bonus_points": ["short UUIDs for URLs", "mapping table", "redirect old URLs"],
+        "red_flags": ["change IDs immediately", "break existing links", "regenerate all data"]
+      },
+      "good_answer_signals": ["add public_id column", "support both lookup patterns temporarily", "migrate clients over time"],
+      "poor_answer_signals": ["swap IDs in place", "break backward compatibility", "expose internal IDs anyway"]
+    },
+    {
+      "id": "Q056",
+      "role": "FE_SDE2",
+      "category": "testing",
+      "difficulty": "medium",
+      "source_pattern": "Google",
+      "question": "Your React component fetches data, has conditional rendering based on user roles, and includes a third-party map widget. What's your testing strategy? What do you mock vs. test against real implementations?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["mock API calls", "test different user states", "mock external widgets"],
+        "bonus_points": ["MSW for API mocking", "role-based test cases", "snapshot for UI"],
+        "red_flags": ["test implementation details", "mock everything", "no mocking"]
+      },
+      "good_answer_signals": ["MSW for network mocking", "render with different role contexts", "mock map widget"],
+      "poor_answer_signals": ["enzyme shallow render", "test internal state", "ignore third-party widget"]
+    },
+    {
+      "id": "Q057",
+      "role": "BE_SDE3",
+      "category": "distributed_systems",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a job scheduling system (like cron). Requirements: jobs run at specified times, jobs should run exactly once even with multiple servers, support for retries, and visibility into job status. How do you prevent duplicate execution?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["distributed lock for execution", "job state tracking", "exactly-once semantics"],
+        "bonus_points": ["leader election", "dead server detection", "job priority"],
+        "red_flags": ["each server runs independently", "no lock mechanism", "accept duplicates"]
+      },
+      "good_answer_signals": ["Redis/Zookeeper lock before execution", "job status state machine", "heartbeat for long jobs"],
+      "poor_answer_signals": ["all servers check time", "database polling", "duplicate runs are OK"]
+    },
+    {
+      "id": "Q058",
+      "role": "FE_SDE2",
+      "category": "images",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your product page has 20 images per product. Users can zoom on hover. Mobile users have slow connections. Images are currently 2000x2000px JPEGs (500KB each). How do you optimize?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["responsive images", "lazy loading", "proper format"],
+        "bonus_points": ["LQIP/blur-up", "srcset for DPR", "zoom loads higher res"],
+        "red_flags": ["load all full-res", "CSS resize only", "ignore mobile"]
+      },
+      "good_answer_signals": ["srcset with multiple sizes", "lazy load below fold", "WebP with JPEG fallback"],
+      "poor_answer_signals": ["just use CSS to resize", "load all images upfront", "single size for all"]
+    },
+    {
+      "id": "Q059",
+      "role": "BE_SDE2",
+      "category": "email",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your service sends transactional emails (order confirmations, password resets). Email provider has rate limits (100/second). During peak, you need to send 1000 emails/minute. How do you handle this without losing emails?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["queue emails", "respect rate limits", "retry failed"],
+        "bonus_points": ["priority for critical emails", "multiple providers", "dead letter queue"],
+        "red_flags": ["send synchronously", "drop excess emails", "ignore rate limits"]
+      },
+      "good_answer_signals": ["SQS/Kafka queue", "rate-limited consumer", "prioritize password resets"],
+      "poor_answer_signals": ["send inline", "hope for the best", "buffer in memory"]
+    },
+    {
+      "id": "Q060",
+      "role": "FE_SDE3",
+      "category": "build",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your monorepo has 3 apps and 20 shared packages. Full build takes 15 minutes. Changing one package rebuilds everything. How do you optimize for faster development and CI?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["incremental builds", "dependency graph", "caching"],
+        "bonus_points": ["Turborepo/Nx", "remote caching", "affected-only testing"],
+        "red_flags": ["rebuild everything", "separate repos", "manual dependency tracking"]
+      },
+      "good_answer_signals": ["Turborepo with caching", "only build affected packages", "remote cache for CI"],
+      "poor_answer_signals": ["live with 15 minutes", "split into separate repos", "skip tests"]
+    },
+    {
+      "id": "Q061",
+      "role": "BE_SDE2",
+      "category": "scenario",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your inventory service shows 10 items in stock. 15 people add it to cart simultaneously. How do you handle this without overselling but also without frustrating users who might not complete purchase?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["soft reservation", "reservation timeout", "confirm on checkout"],
+        "bonus_points": ["queue when sold out", "notify when available", "show real-time availability"],
+        "red_flags": ["first come first served only", "lock on add to cart", "allow overselling"]
+      },
+      "good_answer_signals": ["reserve with TTL on add to cart", "release on timeout", "confirm on payment"],
+      "poor_answer_signals": ["hard decrement on add to cart", "no reservation", "manual intervention"]
+    },
+    {
+      "id": "Q062",
+      "role": "FE_SDE2",
+      "category": "react_patterns",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your modal component is used in 50 places. Some modals need to show outside the parent's overflow:hidden container. Some need to trap focus. Some need to close on ESC. How do you design this component?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["portal for DOM placement", "focus trapping", "keyboard handling"],
+        "bonus_points": ["compound component pattern", "animation support", "scroll lock"],
+        "red_flags": ["z-index hacks", "no portal", "no keyboard support"]
+      },
+      "good_answer_signals": ["React Portal", "focus trap with return", "ESC handler with cleanup"],
+      "poor_answer_signals": ["high z-index", "render in place", "ignore accessibility"]
+    },
+    {
+      "id": "Q063",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a feature flag system for your platform. Requirements: instant flag updates without deploy, percentage rollouts, user targeting (by ID, country, plan), and a dashboard for non-engineers to manage flags.",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["flag storage/distribution", "consistent hashing for percentage", "SDK design"],
+        "bonus_points": ["edge evaluation", "audit trail", "kill switch"],
+        "red_flags": ["deploy for flag changes", "random percentage", "no targeting"]
+      },
+      "good_answer_signals": ["central flag service with polling/streaming", "hash(userId) % 100 for percentage", "admin UI for updates"],
+      "poor_answer_signals": ["config file per deploy", "Math.random() for percentage", "engineers update flags in code"]
+    },
+    {
+      "id": "Q064",
+      "role": "FE_SDE2",
+      "category": "mobile",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your mobile web app has a 'Pull to Refresh' feature. Users complain it conflicts with native scroll. It also triggers accidentally when scrolling up fast. How do you fix this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["overscroll detection", "threshold before triggering", "scroll position check"],
+        "bonus_points": ["touch event handling", "visual feedback", "debounce"],
+        "red_flags": ["always trigger on up scroll", "remove feature", "ignore on iOS"]
+      },
+      "good_answer_signals": ["only trigger when scrollTop is 0", "require pull distance threshold", "visual indicator during pull"],
+      "poor_answer_signals": ["touchmove = refresh", "disable native scroll", "different code per device"]
+    },
+    {
+      "id": "Q065",
+      "role": "BE_SDE2",
+      "category": "api_versioning",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your API is used by 100+ third-party integrations. You need to change the response format for the /orders endpoint (rename fields, restructure nested objects). How do you roll this out without breaking existing integrations?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["API versioning strategy", "deprecation timeline", "backward compatibility"],
+        "bonus_points": ["header-based versioning", "sunset header", "migration guide"],
+        "red_flags": ["just change it", "force all to update", "no versioning"]
+      },
+      "good_answer_signals": ["version in header or path", "support old version for 6+ months", "communicate deprecation"],
+      "poor_answer_signals": ["YOLO deploy", "email everyone to update immediately", "maintain forever"]
+    },
+    {
+      "id": "Q066",
+      "role": "FE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "You're building an internal admin tool that needs to work with 50+ different microservices APIs. Each has different authentication, response formats, and error handling. How do you architect the frontend to avoid chaos?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["BFF layer or API gateway", "standardized error handling", "consistent loading states"],
+        "bonus_points": ["GraphQL federation", "OpenAPI codegen", "shared auth handling"],
+        "red_flags": ["call all APIs directly", "copy-paste per service", "different patterns per API"]
+      },
+      "good_answer_signals": ["BFF aggregates and normalizes", "typed API client generation", "unified error handling"],
+      "poor_answer_signals": ["fetch from each directly", "handle errors differently per API", "manual TypeScript types"]
+    },
+    {
+      "id": "Q067",
+      "role": "BE_SDE2",
+      "category": "background_jobs",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your order processing has a step that takes 30 seconds (generate invoice PDF, upload to S3, send email). Currently it's synchronous and users wait. How do you make it async while ensuring the work completes?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["job queue", "status tracking", "failure handling"],
+        "bonus_points": ["user notification on complete", "progress tracking", "idempotent jobs"],
+        "red_flags": ["fire and forget", "cron to pick up pending", "Thread.new"]
+      },
+      "good_answer_signals": ["SQS/Sidekiq for job", "order.invoice_status column", "retry with backoff"],
+      "poor_answer_signals": ["new thread per request", "setTimeout in JS", "hope it completes"]
+    },
+    {
+      "id": "Q068",
+      "role": "FE_SDE2",
+      "category": "debugging",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Users report your app is 'slow'. You check: Lighthouse is 85, API p99 is 200ms, but users on certain networks report 10+ second loads. How do you diagnose and fix this user-segment-specific slowness?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["RUM vs synthetic", "network waterfall analysis", "third-party scripts"],
+        "bonus_points": ["Web Vitals in field", "network quality detection", "conditional loading"],
+        "red_flags": ["Lighthouse is fine so no problem", "blame users' network", "add loading spinner"]
+      },
+      "good_answer_signals": ["check RUM data", "analyze network panel for slow resources", "identify blocking third-party"],
+      "poor_answer_signals": ["works on my machine", "tell users to upgrade internet", "can't reproduce"]
+    },
+    {
+      "id": "Q069",
+      "role": "BE_SDE3",
+      "category": "scaling",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your read-heavy service handles 50K QPS. Database is struggling. You add Redis cache with 95% hit rate. Performance improves but now when cache is invalidated, you get cache stampede (5K simultaneous cache misses hit database). How do you prevent this?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["cache stampede prevention", "locking on miss", "stale-while-revalidate"],
+        "bonus_points": ["probabilistic early expiration", "background refresh", "request coalescing"],
+        "red_flags": ["accept stampede", "longer TTL only", "reduce cache usage"]
+      },
+      "good_answer_signals": ["lock during cache miss", "serve stale while refreshing", "request coalescing"],
+      "poor_answer_signals": ["just scale database", "add more cache nodes", "randomize TTLs"]
+    },
+    {
+      "id": "Q070",
+      "role": "FE_SDE2",
+      "category": "react",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product listing component re-renders 200 child ProductCard components when any filter changes. Each card is expensive (images, price calculations). How do you optimize this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["React.memo", "key optimization", "virtualization mention"],
+        "bonus_points": ["useCallback for handlers", "extract changing state", "profiler usage"],
+        "red_flags": ["shouldComponentUpdate manually", "render all always", "useMemo for render"]
+      },
+      "good_answer_signals": ["React.memo with comparison", "stable keys", "virtualize if many items"],
+      "poor_answer_signals": ["PureComponent", "force update on all", "remove filters"]
+    },
+    {
+      "id": "Q071",
+      "role": "BE_SDE2",
+      "category": "api_design",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Design a search API for products. Users can filter by: price range, categories (multiple), rating, in-stock status, and free text search. They can sort by price, relevance, or newest. Show your endpoint design and query parameters.",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["clean query param design", "pagination", "multiple filter support"],
+        "bonus_points": ["faceted search response", "filter encoding", "cursor vs offset pagination"],
+        "red_flags": ["POST for search", "no pagination", "complex nested JSON in query string"]
+      },
+      "good_answer_signals": ["GET /products?category=1,2&price_min=10&price_max=100&sort=price_asc&page=1"],
+      "poor_answer_signals": ["POST with JSON body", "no pagination", "separate endpoint per filter"]
+    },
+    {
+      "id": "Q072",
+      "role": "FE_SDE3",
+      "category": "security",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Your app allows users to paste rich text from external sources (Word, web pages). This content renders in the browser. What security concerns exist and how do you handle them while preserving formatting?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["XSS risk", "sanitization", "allowlist approach"],
+        "bonus_points": ["DOMPurify", "CSP headers", "iframe sandboxing"],
+        "red_flags": ["innerHTML directly", "regex sanitization", "trust user input"]
+      },
+      "good_answer_signals": ["DOMPurify with config", "allowlist of tags/attributes", "test for bypass"],
+      "poor_answer_signals": ["dangerouslySetInnerHTML", "strip all HTML", "regex to remove scripts"]
+    },
+    {
+      "id": "Q073",
+      "role": "BE_SDE2",
+      "category": "messaging",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your event-driven architecture uses Kafka. Order service publishes 'OrderCreated' events consumed by: email service, inventory service, analytics service. If email service is down for 2 hours, what happens to events? How do you ensure all consumers eventually process all events?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["consumer groups", "offset management", "independent processing"],
+        "bonus_points": ["dead letter queue", "consumer lag monitoring", "replay capability"],
+        "red_flags": ["events are lost", "all consumers share offset", "manual replay"]
+      },
+      "good_answer_signals": ["each consumer tracks own offset", "events retained in Kafka", "resumes from last offset"],
+      "poor_answer_signals": ["events lost when consumer down", "all services read same offset", "Redis for events"]
+    },
+    {
+      "id": "Q074",
+      "role": "FE_SDE2",
+      "category": "dates",
+      "difficulty": "medium",
+      "source_pattern": "Apple",
+      "question": "Your app has users worldwide. They book appointments that show in their local timezone. Backend stores in UTC. An appointment created in Tokyo at '2024-01-15 9:00 AM JST' should show correctly to a user viewing in New York. How do you handle this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["store UTC in backend", "convert on display", "user timezone detection"],
+        "bonus_points": ["timezone library", "DST handling", "explicit timezone storage"],
+        "red_flags": ["store local time", "assume one timezone", "ignore DST"]
+      },
+      "good_answer_signals": ["store ISO8601 UTC", "convert to user's locale on render", "use Intl.DateTimeFormat"],
+      "poor_answer_signals": ["store local time", "add/subtract hours manually", "assume all users are same TZ"]
+    },
+    {
+      "id": "Q075",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Design a metrics collection and alerting system. Services emit metrics (counters, gauges, histograms). You need to: store metrics, query for dashboards, and alert when thresholds are breached. Scale: 100K metrics/second from 500 services.",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["time-series database", "aggregation strategy", "alerting pipeline"],
+        "bonus_points": ["Prometheus/InfluxDB architecture", "downsampling for storage", "alert deduplication"],
+        "red_flags": ["SQL database for metrics", "poll services for metrics", "alert on every breach"]
+      },
+      "good_answer_signals": ["push to collector", "TSDB for storage", "streaming for alerting", "downsampling old data"],
+      "poor_answer_signals": ["PostgreSQL for metrics", "central polling", "cron for alert checks"]
+    },
+    {
+      "id": "Q076",
+      "role": "FE_SDE2",
+      "category": "drag_drop",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Build a kanban board (like Trello) where users can drag cards between columns and reorder within columns. Changes should persist to the server. How do you handle: optimistic updates, server errors, and concurrent edits by other users?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["optimistic update", "rollback on error", "position persistence"],
+        "bonus_points": ["fractional ordering", "real-time sync", "conflict resolution"],
+        "red_flags": ["wait for server", "integer positions", "no error handling"]
+      },
+      "good_answer_signals": ["update UI immediately", "PATCH to server", "revert on failure", "fractional ranking"],
+      "poor_answer_signals": ["disable drag during save", "refresh page to sync", "integer position requiring reorder all"]
+    },
+    {
+      "id": "Q077",
+      "role": "BE_SDE2",
+      "category": "deployment",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your service handles payments. You deploy a new version that has a bug causing 5% of payments to fail. Current deployment strategy is: deploy all pods at once, monitor for 5 minutes, rollback if issues. How do you improve this?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["canary deployment", "gradual rollout", "automated rollback"],
+        "bonus_points": ["traffic mirroring", "feature flags for new logic", "health-based rollout"],
+        "red_flags": ["keep current strategy", "manual monitoring", "blue-green only"]
+      },
+      "good_answer_signals": ["canary to 1% traffic first", "monitor error rate automatically", "auto-rollback on threshold"],
+      "poor_answer_signals": ["faster manual monitoring", "better testing", "accept 5 minute window"]
+    },
+    {
+      "id": "Q078",
+      "role": "FE_SDE3",
+      "category": "performance",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your app loads 3MB of JavaScript. Using code splitting, you reduced initial load to 500KB. But when users click 'Reports', they wait 4 seconds for that chunk to load. How do you improve perceived performance for lazy-loaded chunks?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["prefetch on hover", "loading indication", "preload on route change"],
+        "bonus_points": ["link rel=prefetch", "route-based prefetching", "skeleton during load"],
+        "red_flags": ["include in main bundle", "accept 4 second wait", "loading spinner only"]
+      },
+      "good_answer_signals": ["prefetch on nav hover", "preload chunks in background", "instant skeleton"],
+      "poor_answer_signals": ["bundle everything", "just show spinner", "reduce code"]
+    },
+    {
+      "id": "Q079",
+      "role": "BE_SDE2",
+      "category": "data",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your analytics team wants access to production data for analysis. Concerns: PII exposure, production load, query performance. How do you give them access safely without impacting production?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["read replica", "data masking", "separate environment"],
+        "bonus_points": ["data warehouse sync", "role-based access", "query limits"],
+        "red_flags": ["direct production access", "dump and share", "mask manually"]
+      },
+      "good_answer_signals": ["sync to data warehouse", "automatic PII masking", "analytics on replica"],
+      "poor_answer_signals": ["give production read access", "CSV export", "trust analysts to not look at PII"]
+    },
+    {
+      "id": "Q080",
+      "role": "FE_SDE2",
+      "category": "printing",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Users need to print invoices from your web app. The screen version has navigation, filters, and interactive elements. The printed version should be a clean document with proper headers/footers and pagination. How do you implement this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["print stylesheet", "hide non-essential elements", "page break control"],
+        "bonus_points": ["PDF generation option", "print preview", "header/footer per page"],
+        "red_flags": ["screenshot approach", "separate print page", "ignore print"]
+      },
+      "good_answer_signals": ["@media print CSS", "hide nav/sidebar", "page-break-inside: avoid"],
+      "poor_answer_signals": ["window.print() only", "tell users to screenshot", "PDF download only"]
+    },
+    {
+      "id": "Q081",
+      "role": "BE_SDE3",
+      "category": "architecture",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Your company acquires another company with a completely different tech stack (Ruby vs your Java). You need to integrate their user authentication so users can SSO between both apps. What's your approach?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["OAuth/OIDC protocol", "identity provider", "token exchange"],
+        "bonus_points": ["gradual migration", "account linking", "session synchronization"],
+        "red_flags": ["rewrite their auth", "database sharing", "duplicate accounts"]
+      },
+      "good_answer_signals": ["central identity provider", "SAML/OIDC for both apps", "account linking for existing users"],
+      "poor_answer_signals": ["share session database", "force password reset", "maintain two accounts per user"]
+    },
+    {
+      "id": "Q082",
+      "role": "FE_SDE2",
+      "category": "realtime",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your inventory shows 'Only 3 left!' for products. This should update in real-time as others buy. But you have 100K concurrent users on product pages. How do you implement real-time updates without overwhelming your servers?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["WebSocket vs polling trade-off", "selective updates", "batching"],
+        "bonus_points": ["pub/sub architecture", "approximate counts for scale", "connection pooling"],
+        "red_flags": ["poll every second", "WebSocket per user per product", "refresh page"]
+      },
+      "good_answer_signals": ["WebSocket with rooms/topics", "only subscribe to visible products", "batch updates"],
+      "poor_answer_signals": ["setInterval fetch", "individual connection per product", "show stale data"]
+    },
+    {
+      "id": "Q083",
+      "role": "BE_SDE2",
+      "category": "csv",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Users can export orders to CSV. Large accounts have 500K+ orders. Current implementation loads all orders into memory, writes CSV, and sends as download. This times out and crashes for large exports. How do you fix this?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["streaming response", "database cursor", "async export"],
+        "bonus_points": ["background job with download link", "pagination in export", "progress indication"],
+        "red_flags": ["increase memory", "limit export size", "load all then stream"]
+      },
+      "good_answer_signals": ["stream from DB cursor", "write chunks to response", "async job for huge exports"],
+      "poor_answer_signals": ["add more RAM", "cap at 10K rows", "split into multiple files manually"]
+    },
+    {
+      "id": "Q084",
+      "role": "FE_SDE3",
+      "category": "migration",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your app uses class-based React components with Redux-Thunk. New team members only know hooks. You want to migrate to functional components with React Query. You can't stop feature development. What's your migration strategy?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["incremental migration", "coexistence strategy", "no big bang"],
+        "bonus_points": ["feature flag new patterns", "document patterns", "tech debt tracking"],
+        "red_flags": ["rewrite everything", "stop feature work", "mixed patterns forever"]
+      },
+      "good_answer_signals": ["new features in new pattern", "migrate when touching old code", "wrapper components for transition"],
+      "poor_answer_signals": ["dedicated migration sprint", "convert all at once", "keep both forever"]
+    },
+    {
+      "id": "Q085",
+      "role": "BE_SDE2",
+      "category": "audit",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Compliance requires tracking who changed what data and when for your sensitive tables (users, payments). You need to query 'Show all changes to this user record in the last 30 days'. How do you implement this audit trail?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["audit log table", "trigger or application-level logging", "query capability"],
+        "bonus_points": ["event sourcing mention", "immutable logs", "efficient storage"],
+        "red_flags": ["log files only", "trust current state", "manual tracking"]
+      },
+      "good_answer_signals": ["audit table with old/new values", "user_id and timestamp indexed", "application-level for context"],
+      "poor_answer_signals": ["file-based logging", "ask users to remember", "no before/after values"]
+    },
+    {
+      "id": "Q086",
+      "role": "FE_SDE2",
+      "category": "seo",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your React SPA has poor SEO. Google doesn't index product pages properly. Products show as empty pages in search results. Budget doesn't allow full SSR migration. What options do you have?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["pre-rendering", "dynamic rendering", "meta tags"],
+        "bonus_points": ["incremental SSR adoption", "crawler detection", "structured data"],
+        "red_flags": ["accept poor SEO", "client-side only fixes", "full rewrite"]
+      },
+      "good_answer_signals": ["pre-render static pages", "dynamic rendering for bots", "add meta tags and OG tags"],
+      "poor_answer_signals": ["SEO doesn't matter for SPA", "just add meta tags client-side", "full Next.js rewrite"]
+    },
+    {
+      "id": "Q087",
+      "role": "BE_SDE3",
+      "category": "system_design",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Design a system for A/B testing. Requirements: assign users consistently to variants, track events per variant, calculate statistical significance, and support multiple concurrent experiments without interference. How do you handle experiment conflicts?",
+      "time_limit_seconds": 600,
+      "evaluation_criteria": {
+        "must_cover": ["consistent user assignment", "event tracking", "collision handling"],
+        "bonus_points": ["mutual exclusion groups", "traffic allocation", "statistical analysis pipeline"],
+        "red_flags": ["random assignment each time", "no collision consideration", "manual significance calculation"]
+      },
+      "good_answer_signals": ["hash(userId + expId) for assignment", "experiment layers/groups", "automated significance analysis"],
+      "poor_answer_signals": ["Math.random()", "first experiment wins", "no metrics collection"]
+    },
+    {
+      "id": "Q088",
+      "role": "FE_SDE2",
+      "category": "websocket",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your dashboard shows live transaction counts updating via WebSocket. Users report counts sometimes reset to 0 or show wrong numbers. The WebSocket reconnects frequently due to network issues. What's likely happening and how do you fix it?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["state sync on reconnect", "message ordering", "reconnection handling"],
+        "bonus_points": ["sequence numbers", "delta vs absolute values", "heartbeat"],
+        "red_flags": ["trust all messages", "no reconnect logic", "refresh page"]
+      },
+      "good_answer_signals": ["fetch full state on reconnect", "server sends absolute counts not deltas", "detect missed messages"],
+      "poor_answer_signals": ["messages will come in order", "client state is correct", "tell users to refresh"]
+    },
+    {
+      "id": "Q089",
+      "role": "BE_SDE2",
+      "category": "rate_limiting",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your public API has rate limits: 100 requests/minute per API key. Enterprise customers complain this is too low. Free users sometimes abuse the system. How do you implement tiered rate limiting based on customer plan?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["plan-based limits", "limit lookup", "exceed handling"],
+        "bonus_points": ["burst allowance", "usage dashboard", "grace period"],
+        "red_flags": ["hardcoded limits", "same for everyone", "block without warning"]
+      },
+      "good_answer_signals": ["limits table per plan", "cache limits in Redis", "429 with Retry-After header"],
+      "poor_answer_signals": ["if-else per plan", "no visibility to users", "instant ban on exceed"]
+    },
+    {
+      "id": "Q090",
+      "role": "FE_SDE3",
+      "category": "devtools",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "Your large React app has become hard to debug. State changes are unpredictable, re-renders are excessive, and junior developers struggle to trace data flow. What tooling and practices would you implement to improve debuggability?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["React DevTools", "Redux DevTools if applicable", "logging standards"],
+        "bonus_points": ["custom debug hooks", "state inspection tooling", "performance profiling"],
+        "red_flags": ["console.log everywhere", "no standardization", "trust developers"]
+      },
+      "good_answer_signals": ["Redux/Zustand DevTools", "why-did-you-render", "structured logging middleware"],
+      "poor_answer_signals": ["add more console.logs", "read the code", "debug in production"]
+    },
+    {
+      "id": "Q091",
+      "role": "BE_SDE2",
+      "category": "file_storage",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Users upload documents (ID proofs, contracts) up to 20MB. These need to be stored securely, accessed for 7 years (legal requirement), and downloadable by authorized users only. Current plan: store in database BLOB. Is this a good approach?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["object storage vs database", "access control", "long-term storage cost"],
+        "bonus_points": ["signed URLs", "encryption at rest", "lifecycle policies"],
+        "red_flags": ["BLOB is fine", "store on web server", "no access control"]
+      },
+      "good_answer_signals": ["S3 or similar", "presigned URLs for download", "encryption and access logs"],
+      "poor_answer_signals": ["database is fine for 20MB", "store on filesystem", "public bucket"]
+    },
+    {
+      "id": "Q092",
+      "role": "FE_SDE2",
+      "category": "tables",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Your admin dashboard table has 50 columns. Users can show/hide columns, reorder them, and sort by any column. These preferences should persist across sessions. What's your data model and how do you implement this?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["column config storage", "preference persistence", "performance with many columns"],
+        "bonus_points": ["column virtualization", "save preset views", "URL-shareable config"],
+        "red_flags": ["50 columns always rendered", "no persistence", "backend for every column toggle"]
+      },
+      "good_answer_signals": ["column config in localStorage/backend", "render only visible columns", "memoize column definitions"],
+      "poor_answer_signals": ["render all with display:none", "API call per preference", "fixed columns"]
+    },
+    {
+      "id": "Q093",
+      "role": "BE_SDE3",
+      "category": "compliance",
+      "difficulty": "hard",
+      "source_pattern": "Stripe",
+      "question": "Your payment system needs PCI DSS compliance. Currently: card numbers pass through your API server to the payment gateway, you store full card numbers for recurring payments. What architecture changes do you need?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["tokenization", "reduce card data handling", "vault usage"],
+        "bonus_points": ["SAQ level understanding", "network segmentation", "logging restrictions"],
+        "red_flags": ["keep storing cards encrypted", "current setup is fine", "compliance is just paperwork"]
+      },
+      "good_answer_signals": ["payment gateway tokenization", "never store card numbers", "use gateway vault"],
+      "poor_answer_signals": ["encrypt cards better", "add firewall", "compliance audit will tell us"]
+    },
+    {
+      "id": "Q094",
+      "role": "FE_SDE2",
+      "category": "memory",
+      "difficulty": "medium",
+      "source_pattern": "Google",
+      "question": "Users report your dashboard slows down after being open for a few hours. Memory usage grows from 200MB to 2GB. They navigate between different views. What's likely causing this and how do you diagnose/fix?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["memory leak identification", "cleanup on unmount", "heap snapshot"],
+        "bonus_points": ["detached DOM nodes", "event listener cleanup", "closure leaks"],
+        "red_flags": ["tell users to refresh", "increase device memory", "ignore the issue"]
+      },
+      "good_answer_signals": ["Chrome DevTools heap snapshot", "check for useEffect cleanup", "look for event listener accumulation"],
+      "poor_answer_signals": ["browser issue", "too much data", "recommend page refresh"]
+    },
+    {
+      "id": "Q095",
+      "role": "BE_SDE2",
+      "category": "search",
+      "difficulty": "medium",
+      "source_pattern": "Flipkart",
+      "question": "Your product search shows 'No results' too often. Users search for 'nike shoes' but product is listed as 'Nike Running Shoes'. How do you improve search to handle these cases?",
+      "time_limit_seconds": 300,
+      "evaluation_criteria": {
+        "must_cover": ["tokenization", "fuzzy matching", "synonyms"],
+        "bonus_points": ["stemming", "n-grams", "search suggestions"],
+        "red_flags": ["LIKE query", "exact match only", "ask users to search better"]
+      },
+      "good_answer_signals": ["Elasticsearch with analyzers", "synonym mapping", "did-you-mean suggestions"],
+      "poor_answer_signals": ["SQL LIKE with wildcards", "require exact terms", "lowercase everything"]
+    },
+    {
+      "id": "Q096",
+      "role": "FE_SDE3",
+      "category": "standards",
+      "difficulty": "hard",
+      "source_pattern": "Apple",
+      "question": "Your team of 10 frontend developers has no coding standards. PRs take days due to style debates. Some use Prettier, some don't. TypeScript strictness varies. How do you establish and enforce standards without demotivating the team?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["ESLint/Prettier automation", "gradual adoption", "team buy-in"],
+        "bonus_points": ["pre-commit hooks", "CI enforcement", "documentation"],
+        "red_flags": ["dictate standards", "ignore problem", "manual code review only"]
+      },
+      "good_answer_signals": ["RFC process for standards", "autoformat on save", "CI blocks violations in new code"],
+      "poor_answer_signals": ["I decide the standards", "trust everyone", "review every line manually"]
+    },
+    {
+      "id": "Q097",
+      "role": "BE_SDE2",
+      "category": "failure_handling",
+      "difficulty": "medium",
+      "source_pattern": "Stripe",
+      "question": "Your order service calls inventory service, payment service, and shipping service. If payment succeeds but shipping service is down, you have an order that's paid but can't be shipped. How do you handle this scenario?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["saga pattern or compensation", "order state handling", "retry strategy"],
+        "bonus_points": ["idempotent operations", "eventual consistency", "manual intervention fallback"],
+        "red_flags": ["let order fail completely", "hope services are up", "synchronous all-or-nothing"]
+      },
+      "good_answer_signals": ["mark order as 'fulfillment_pending'", "retry shipping in background", "notify ops if stuck"],
+      "poor_answer_signals": ["rollback payment immediately", "fail the whole order", "manual shipping assignment"]
+    },
+    {
+      "id": "Q098",
+      "role": "FE_SDE2",
+      "category": "notifications",
+      "difficulty": "medium",
+      "source_pattern": "Myntra",
+      "question": "Implement an in-app notification system. Requirements: show badge with unread count, notification dropdown with list, mark as read on click, real-time updates when new notifications arrive. What's your component structure and data flow?",
+      "time_limit_seconds": 360,
+      "evaluation_criteria": {
+        "must_cover": ["component hierarchy", "state management", "real-time connection"],
+        "bonus_points": ["optimistic updates", "infinite scroll", "notification grouping"],
+        "red_flags": ["poll every second", "no badge update", "refresh for new"]
+      },
+      "good_answer_signals": ["context or store for notifications", "WebSocket for real-time", "API for mark-as-read"],
+      "poor_answer_signals": ["fetch all on mount only", "poll frequently", "no read tracking"]
+    },
+    {
+      "id": "Q099",
+      "role": "BE_SDE3",
+      "category": "capacity",
+      "difficulty": "hard",
+      "source_pattern": "Google",
+      "question": "You're launching a flash sale expecting 10x normal traffic. Current system handles 1000 RPS. Sale is in 2 weeks. What do you do to prepare, and what's your plan if actual traffic exceeds expectations?",
+      "time_limit_seconds": 480,
+      "evaluation_criteria": {
+        "must_cover": ["load testing", "scaling strategy", "degradation plan"],
+        "bonus_points": ["queue for overflow", "feature toggle to reduce load", "war room plan"],
+        "red_flags": ["hope it works", "scale everything 10x", "cancel sale if issues"]
+      },
+      "good_answer_signals": ["load test at 15x", "identify bottlenecks", "graceful degradation plan", "auto-scaling configured"],
+      "poor_answer_signals": ["scale to 10x and hope", "no load testing", "manual intervention only"]
+    },
+    {
+      "id": "Q100",
+      "role": "FE_SDE3",
+      "category": "decision",
+      "difficulty": "hard",
+      "source_pattern": "Anthropic",
+      "question": "Your company wants to adopt AI coding assistants (GitHub Copilot, Cursor) for the frontend team. Some developers love it, others worry about code quality, security, and skill atrophy. As tech lead, how do you evaluate and roll this out?",
+      "time_limit_seconds": 420,
+      "evaluation_criteria": {
+        "must_cover": ["pilot program", "evaluation criteria", "security review"],
+        "bonus_points": ["productivity metrics", "code quality comparison", "training plan"],
+        "red_flags": ["ban without evaluation", "force everyone", "no security consideration"]
+      },
+      "good_answer_signals": ["pilot with volunteers", "measure productivity AND quality", "security review of code suggestions"],
+      "poor_answer_signals": ["management decides", "all or nothing", "ignore security concerns"]
+    }
+  ]
+}
